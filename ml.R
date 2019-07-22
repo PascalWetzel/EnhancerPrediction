@@ -25,82 +25,103 @@ polr2a_h <- read.csv("results/hesc/POLR2A_hesc.txt", sep = "\t")
 rnaseq_h <- read.csv("results/hesc/RNA-seq_hesc.txt", sep = "\t")
 totalrnaseq_h <- read.csv("results/hesc/total-RNA-seq_hesc.txt", sep = "\t")
 
+# Set the random number seed for reproducibility
+set.seed(3031)
+
+##########
+
+# Function to build training set, subsampled training set and test set
+traintest <- function(df, p){
+  # build factor for annotation variable (if not already)
+  df$Annotation <- factor(df$Annotation)
+  
+  # get indices for (p*100)% of the data set
+  intrain <- createDataPartition(y = df$Annotation, p = p)[[1]]
+  
+  # seperate test and training sets
+  training <- df[intrain,]
+  testing <- df[-intrain,]
+  
+  # Downsample to tackle the class imbalance
+  training_downsampled <- downSample(subset(training, select = -Annotation), training$Annotation,
+                                     yname = "Annotation")
+
+  # Return all 3 sets
+  return(list(training, training_downsampled, testing))
+}
+
+# Function to train a model based on gradient boosting
+gradientboosting <- function(training, training_downsampled, testing){
+  # 5-fold cross validation
+  trctrl <- trainControl(method = "cv",number=5)
+  
+  model <- train(x = training[5:ncol(training)], y = training$Annotation, method = "xgbTree", trControl=trctrl,
+                 # paramters to try for tuning
+                 tuneGrid = expand.grid(nrounds=10,
+                                       eta=c(0.05,0.1,0.3),
+                                       max_depth=4,
+                                       gamma=0,
+                                       colsample_bytree=1,
+                                       subsample=0.5,
+                                       min_child_weight=1))
+  return(model)
+}
+
+##########
+
 # Build the full dataframe
 df <- cbind(nucleotidefreq, cage[,-(1:4)], dnase[,-(1:4)], groseq[,-(1:4)], h3k27ac[,-(1:4)], h3k4me1[,-(1:4)],
             polr2a[,-(1:4)], rnaseq[,-(1:4)], totalrnaseq[,-(1:4)])
 head(df[,1:8])
 anyNA(df)
 boxplot(df[,5:89],outline=FALSE,col="cornflowerblue")
+df$Annotation <- factor(df$Annotation)
 
 # hesc dataframe
 df_h <- cbind(nucleotidefreq_h, cage_h[,-(1:4)], dnase_h[,-(1:4)], groseq_h[,-(1:4)], h3k27ac_h[,-(1:4)],
               h3k4me1_h[,-(1:4)], polr2a_h[,-(1:4)], rnaseq_h[,-(1:4)], totalrnaseq_h[,-(1:4)])
-colnames(df_h) <- colnames(df)
-
-
-
-set.seed(3031) # set the random number seed for reproducibility 
-
-# get indices for 80% of the data set
-intrain <- createDataPartition(y = df[,4], p = 0.8)[[1]]
-#intrain <- createDataPartition(y = tgexp[,1], p= 0.8)[[1]]
-
-# seperate test and training sets
-training <- df[intrain,]
-testing <- df[-intrain,]
-
-# Downsample to tackle the class inbalance
-test <- downSample(training[,-4], factor(training[,4]), yname = "Annotation")
-
-# we will just set up 5-fold cross validation
-trctrl <- trainControl(method = "cv",number=5)
+df_h$Annotation <- factor(df_h$Annotation)
+colnames(df_h) <- colnames(df) # Gm12878 and hESC dataframe must have the same colnames
 
 ##########
 
-knnFit=knn3(x=training[,-c(1,2,3,4)], y=factor(training[,4]), k=5)
-# predictions on the test set
-trainPred=predict(knnFit,training[,-c(1,2,3,4)], type = "class")
+# Tests
 
-confusionMatrix(data=trainPred,reference=factor(training[,4]))
+##########
 
-# predictions on the test set, return class labels
-testPred=predict(knnFit,testing[,-c(1,2,3,4)],type="class")
+dataframe <- traintest(df, 0.8)
+res <- gradientboosting(dataframe[[1]], dataframe[[2]], dataframe[[3]])
 
-# compare the predicted labels to real labels
-# get different performance metrics
-confusionMatrix(data=testPred,reference=factor(testing[,4]))
+# best parameters by cross-validation accuracy
+res$bestTune
+res$results
 
-# get k-NN class probabilities
-# prediction probabilities on the test set
-testProbs=predict(knnFit,testing[,-c(1,2,3,4)])
+results <- predict(res, dataframe[[3]][,-4])
+confusionMatrix(data=results,reference=dataframe[[3]][,4])
+### observation from class inbalance: lower sensitivity and higher specificity (slightly higher accuracy)
 
-# get the roc curve
-rocCurve <- pROC::roc(response = testing[,4],
-                      predictor = testProbs[,1],
-                      ## This function assumes that the second
-                      ## class is the class of interest, so we
-                      ## reverse the labels.
-                      levels = rev(levels(factor(testing[,4]))))
-# plot the curve
-plot(rocCurve, legacy.axes = TRUE)
+results_hESC <- predict(res, df_h[,-4])
+confusionMatrix(data = results_hESC, reference = df_h[,4])
+### observation from test on hesc: low sensitivity and high specificity (only for class inbalance?)
 
-# return area under the curve
-auc(rocCurve)
+# Variable importance
+varimp <- varImp(res)
+varimp
 
 ##########
 
 # we will now train elastic net model
 # it will try
-gbFit <- train(factor(Annotation)~., data = test[,-c(1,2,3)], 
+gbFit <- train(x = test[,-c(1,2,3,101)], y = test$Annotation,
                method = "xgbTree",
                trControl=trctrl,
                # paramters to try
-               tuneGrid = data.frame(nrounds=c(rep(50,3),rep(100,3),rep(200,3)),
+               tuneGrid = expand.grid(nrounds=10,
                                      eta=c(0.05,0.1,0.3),
-                                     max_depth=4,
+                                     max_depth=c(4,6,8),
                                      gamma=0,
                                      colsample_bytree=1,
-                                     subsample=0.5,
+                                     subsample=c(0.5,1),
                                      min_child_weight=1))
 
 
@@ -109,10 +130,10 @@ gbFit$bestTune
 gbFit$results
 
 results <- predict(gbFit, testing[,-4])
-confusionMatrix(data=results,reference=factor(testing[,4]))
+confusionMatrix(data=results,reference=testing[,4])
 
 results2 <- predict(gbFit, df_h[,-4])
-confusionMatrix(data = results2, reference = factor(df_h[,4]))
+confusionMatrix(data = results2, reference = df_h[,4])
 
 # Variable importance
 varimp1 <- varImp(gbFit)
@@ -161,15 +182,16 @@ nucleotide_train <- nucleotidefreq[nucleotide_trainint,]
 nucleotide_test <- nucleotidefreq[-nucleotide_trainint,]
 
 # Downsampling
-nucleotide_downsampled_train <- downSample(nucleotide_train[,-4], factor(nucleotide_train[,4]), yname = "Annotation")
+nucleotide_downsampled_train <- downSample(nucleotide_train[,-4], factor(nucleotide_train[,4]),
+                                           yname = "Annotation")
 
 # we will now train elastic net model
 # it will try
-nucleotideFit <- train(factor(Annotation)~., data = nucleotide_train[,-c(1,2,3)], 
+nucleotideFit <- train(x = nucleotide_train[,-c(1,2,3,4)], y = factor(nucleotide_train$Annotation), 
                method = "xgbTree",
                trControl=trctrl,
                # paramters to try
-               tuneGrid = data.frame(nrounds=c(rep(50,3),rep(100,3),rep(200,3)),
+               tuneGrid = data.frame(nrounds=10,
                                      eta=c(0.05,0.1,0.3),
                                      max_depth=4,
                                      gamma=0,

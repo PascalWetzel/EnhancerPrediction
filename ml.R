@@ -51,7 +51,7 @@ traintest <- function(df, p = 0.8){
 }
 
 # Function to train a model based on gradient boosting
-gradientboosting <- function(training, training_downsampled, testing){
+gradientboosting <- function(training){
   # 5-fold cross validation
   trctrl <- trainControl(method = "cv",number=5)
   

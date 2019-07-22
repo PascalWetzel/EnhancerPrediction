@@ -31,14 +31,14 @@ set.seed(3031)
 ##########
 
 # Function to build training set, subsampled training set and test set
-traintest <- function(df, p){
-  # build factor for annotation variable (if not already)
+traintest <- function(df, p = 0.8){
+  # Build factor for annotation variable (if not already)
   df$Annotation <- factor(df$Annotation)
   
-  # get indices for (p*100)% of the data set
+  # Get indices for (p*100)% of the data set
   intrain <- createDataPartition(y = df$Annotation, p = p)[[1]]
   
-  # seperate test and training sets
+  # Seperate test and training sets
   training <- df[intrain,]
   testing <- df[-intrain,]
   

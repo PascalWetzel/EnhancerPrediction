@@ -30,7 +30,7 @@ set.seed(3031)
 
 ##########
 
-# Function to build training set, subsampled training set and test set
+# Function to build training set, downsampled training set and test set
 traintest <- function(df, p = 0.8){
   # Build factor for annotation variable (if not already)
   df$Annotation <- factor(df$Annotation)
@@ -55,7 +55,9 @@ gradientboosting <- function(training){
   # 5-fold cross validation
   trctrl <- trainControl(method = "cv",number=5)
   
-  model <- train(x = training[5:ncol(training)], y = training$Annotation, method = "xgbTree", trControl=trctrl,
+  # First three columns and annotation column have to be excluded from training
+  model <- train(x = subset(training, select = -c(1,2,3,Annotation)), y = training$Annotation,
+                 method = "xgbTree", trControl=trctrl,
                  # paramters to try for tuning
                  tuneGrid = expand.grid(nrounds=10,
                                        eta=c(0.05,0.1,0.3),
@@ -72,8 +74,6 @@ gradientboosting <- function(training){
 # Build the full dataframe
 df <- cbind(nucleotidefreq, cage[,-(1:4)], dnase[,-(1:4)], groseq[,-(1:4)], h3k27ac[,-(1:4)], h3k4me1[,-(1:4)],
             polr2a[,-(1:4)], rnaseq[,-(1:4)], totalrnaseq[,-(1:4)])
-head(df[,1:8])
-anyNA(df)
 boxplot(df[,5:89],outline=FALSE,col="cornflowerblue")
 df$Annotation <- factor(df$Annotation)
 
@@ -89,24 +89,91 @@ colnames(df_h) <- colnames(df) # Gm12878 and hESC dataframe must have the same c
 
 ##########
 
-dataframe <- traintest(df, 0.8)
-res <- gradientboosting(dataframe[[1]], dataframe[[2]], dataframe[[3]])
+# Full data
+# Use function to get training set, downsampled training set and test set
+full_traintest <- traintest(df, 0.8)
+full_training <- full_traintest[[1]]
+full_downsampled_training <- full_traintest[[2]]
+full_testing <- full_traintest[[3]]
 
-# best parameters by cross-validation accuracy
-res$bestTune
-res$results
+# Use the function to build the model with parameter tuning
+full_results <- gradientboosting(full_training)
+full_downsampled_results <- gradientboosting(full_downsampled_training)
 
-results <- predict(res, dataframe[[3]][,-4])
-confusionMatrix(data=results,reference=dataframe[[3]][,4])
-### observation from class inbalance: lower sensitivity and higher specificity (slightly higher accuracy)
+# Best parameters by cross-validation accuracy
+full_results$bestTune
+full_downsampled_results$bestTune
 
-results_hESC <- predict(res, df_h[,-4])
-confusionMatrix(data = results_hESC, reference = df_h[,4])
-### observation from test on hesc: low sensitivity and high specificity (only for class inbalance?)
+# All results
+full_results$results
+full_downsampled_results$results
+
+# Results on the test set
+full_test_results <- predict(full_results, subset(full_testing, select = -Annotation))
+confusionMatrix(data = full_test_results, reference = full_testing$Annotation)
+full_downsampled_test_results <- predict(full_downsampled_results, subset(full_testing, select = -Annotation))
+confusionMatrix(data = full_downsampled_test_results, reference = full_testing$Annotation)
+### observation from class imbalance: lower sensitivity and higher specificity (slightly higher accuracy)
+
+# Results on the hESC data
+full_hESC_results <- predict(full_results, subset(df_h, select = -Annotation))
+confusionMatrix(data = full_hESC_results, reference = df_h$Annotation)
+full_downsampled_hESC_results <- predict(full_downsampled_results, subset(df_h, select = -Annotation))
+confusionMatrix(data = full_downsampled_hESC_results, reference = df_h$Annotation)
+### observation from test on hesc: low sensitivity and high specificity (only for class imbalance?)
 
 # Variable importance
-varimp <- varImp(res)
-varimp
+full_varimp <- varImp(full_results)
+full_varimp
+full_downsampled_varimp <- varImp(full_downsampled_results)
+full_downsampled_varimp
+
+##########
+
+# Only nucleotidefreq data
+# Use function to get training set, downsampled training set and test set
+nucleotide_traintest <- traintest(nucleotidefreq, 0.8)
+nucleotide_training <- nucleotide_traintest[[1]]
+nucleotide_downsampled_training <- nucleotide_traintest[[2]]
+nucleotide_testing <- nucleotide_traintest[[3]]
+
+# Use the function to build the model with parameter tuning
+nucleotide_results <- gradientboosting(nucleotide_training)
+nucleotide_downsampled_results <- gradientboosting(nucleotide_downsampled_training)
+
+# Best parameters by cross-validation accuracy
+nucleotide_results$bestTune
+nucleotide_downsampled_results$bestTune
+
+# All results
+nucleotide_results$results
+nucleotide_downsampled_results$results
+
+# Results on the test set
+nucleotide_test_results <- predict(nucleotide_results, subset(nucleotide_testing, select = -Annotation))
+confusionMatrix(data = nucleotide_test_results, reference = nucleotide_testing$Annotation)
+nucleotide_downsampled_test_results <- predict(nucleotide_downsampled_results,
+                                               subset(nucleotide_testing, select = -Annotation))
+confusionMatrix(data = nucleotide_downsampled_test_results, reference = nucleotide_testing$Annotation)
+### observation from class imbalance: lower sensitivity and higher specificity (slightly higher accuracy)
+
+# Results on the hESC data
+nucleotide_hESC_results <- predict(nucleotide_results, subset(nucleotidefreq_h, select = -Annotation))
+confusionMatrix(data = nucleotide_hESC_results, reference = factor(nucleotidefreq_h$Annotation))
+nucleotide_downsampled_hESC_results <- predict(nucleotide_downsampled_results,
+                                               subset(nucleotidefreq_h, select = -Annotation))
+confusionMatrix(data = nucleotide_downsampled_hESC_results, reference = factor(nucleotidefreq_h$Annotation))
+### observation from test on hesc: low sensitivity and high specificity (only for class imbalance?)
+
+# Variable importance
+nucleotide_varimp <- varImp(nucleotide_results)
+nucleotide_varimp
+nucleotide_downsampled_varimp <- varImp(nucleotide_downsampled_results)
+nucleotide_downsampled_varimp
+
+##########
+
+# More tests
 
 ##########
 
@@ -141,7 +208,7 @@ varimp1
 
 ##########
 
-# Test with full class inbalanced data
+# Test with full class imbalanced data
 fullFit <- train(factor(Annotation)~., data = training[,-c(1,2,3)], 
                method = "xgbTree",
                trControl=trctrl,
@@ -161,11 +228,11 @@ fullFit$results
 
 results3 <- predict(fullFit, testing[,-4])
 confusionMatrix(data=results3,reference=factor(testing[,4]))
-### observation from class inbalance: lower sensitivity and higher specificity (slightly higher accuracy)
+### observation from class imbalance: lower sensitivity and higher specificity (slightly higher accuracy)
 
 results4 <- predict(fullFit, df_h[,-4])
 confusionMatrix(data = results4, reference = factor(df_h[,4]))
-### observation from test on hesc: low sensitivity and high specificity (only for class inbalance?)
+### observation from test on hesc: low sensitivity and high specificity (only for class imbalance?)
 
 # Variable importance
 varimp2 <- varImp(fullFit)

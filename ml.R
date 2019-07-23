@@ -105,21 +105,27 @@ full_model$bestTune
 full_downsampled_model$bestTune
 
 # All results
-full_model$results
-full_downsampled_model$results
+full_results <- full_model$results
+full_downsampled_results <- full_downsampled_model$results
+
+# Write the results to files
+write.table(full_results, file = "results/full_results.txt", quote = FALSE, sep = "\t",
+            row.names = TRUE, col.names = TRUE)
+write.table(full_downsampled_results, file = "results/full_downsampled_results.txt", quote = FALSE, sep = "\t",
+            row.names = TRUE, col.names = TRUE)
 
 # Results on the test set
 full_test_results <- predict(full_model, subset(full_testing, select = -Annotation))
-confusionMatrix(data = full_test_results, reference = full_testing$Annotation)
+full_test_results_confmatrix <- confusionMatrix(data = full_test_results, reference = full_testing$Annotation)
 full_downsampled_test_results <- predict(full_downsampled_model, subset(full_testing, select = -Annotation))
-confusionMatrix(data = full_downsampled_test_results, reference = full_testing$Annotation)
+full_downsampled_test_results_confmatrix <- confusionMatrix(data = full_downsampled_test_results, reference = full_testing$Annotation)
 ### observation from class imbalance: lower sensitivity and higher specificity (slightly higher accuracy)
 
 # Results on the hESC data
 full_hESC_results <- predict(full_model, subset(df_h, select = -Annotation))
-confusionMatrix(data = full_hESC_results, reference = df_h$Annotation)
+full_hESC_results_confmatrix <- confusionMatrix(data = full_hESC_results, reference = df_h$Annotation)
 full_downsampled_hESC_results <- predict(full_downsampled_model, subset(df_h, select = -Annotation))
-confusionMatrix(data = full_downsampled_hESC_results, reference = df_h$Annotation)
+full_downsampled_hESC_results_confmatrix <- confusionMatrix(data = full_downsampled_hESC_results, reference = df_h$Annotation)
 ### observation from test on hesc: low sensitivity and high specificity (only for class imbalance?)
 
 # Variable importance
@@ -146,23 +152,31 @@ nucleotide_model$bestTune
 nucleotide_downsampled_model$bestTune
 
 # All results
-nucleotide_model$results
-nucleotide_downsampled_model$results
+nucleotide_results <- nucleotide_model$results
+nucleotide_downsampled_results <- nucleotide_downsampled_model$results
+
+# Write the results to files
+write.table(nucleotide_results, file = "results/nucleotide_results.txt", quote = FALSE, sep = "\t",
+            row.names = TRUE, col.names = TRUE)
+write.table(nucleotide_downsampled_results, file = "results/nucleotide_downsampled_results.txt", quote = FALSE, sep = "\t",
+            row.names = TRUE, col.names = TRUE)
 
 # Results on the test set
 nucleotide_test_results <- predict(nucleotide_model, subset(nucleotide_testing, select = -Annotation))
-confusionMatrix(data = nucleotide_test_results, reference = nucleotide_testing$Annotation)
+nucleotide_test_results_confmatrix <- confusionMatrix(data = nucleotide_test_results, reference = nucleotide_testing$Annotation)
 nucleotide_downsampled_test_results <- predict(nucleotide_downsampled_model,
                                                subset(nucleotide_testing, select = -Annotation))
-confusionMatrix(data = nucleotide_downsampled_test_results, reference = nucleotide_testing$Annotation)
+nucleotide_downsampled_test_results_confmatrix <- confusionMatrix(data = nucleotide_downsampled_test_results,
+                                                                  reference = nucleotide_testing$Annotation)
 ### observation from class imbalance: lower sensitivity and higher specificity (slightly higher accuracy)
 
 # Results on the hESC data
 nucleotide_hESC_results <- predict(nucleotide_model, subset(nucleotidefreq_h, select = -Annotation))
-confusionMatrix(data = nucleotide_hESC_results, reference = factor(nucleotidefreq_h$Annotation))
+nucleotide_hESC_results_confmatrix <- confusionMatrix(data = nucleotide_hESC_results, reference = factor(nucleotidefreq_h$Annotation))
 nucleotide_downsampled_hESC_results <- predict(nucleotide_downsampled_model,
                                                subset(nucleotidefreq_h, select = -Annotation))
-confusionMatrix(data = nucleotide_downsampled_hESC_results, reference = factor(nucleotidefreq_h$Annotation))
+nucleotide_downsampled_hESC_results_confmatrix <- confusionMatrix(data = nucleotide_downsampled_hESC_results,
+                                                                  reference = factor(nucleotidefreq_h$Annotation))
 ### observation from test on hesc: low sensitivity and high specificity (only for class imbalance?)
 
 # Variable importance
@@ -170,3 +184,52 @@ nucleotide_varimp <- varImp(nucleotide_model)
 nucleotide_varimp
 nucleotide_downsampled_varimp <- varImp(nucleotide_downsampled_model)
 nucleotide_downsampled_varimp
+
+##########
+
+# Analysis
+
+##########
+
+# Results of the test set
+test_result_matrix <- matrix(c(full_test_results_confmatrix$overall["Accuracy"],
+                          full_downsampled_test_results_confmatrix$overall["Accuracy"],
+                          nucleotide_test_results_confmatrix$overall["Accuracy"],
+                          nucleotide_downsampled_test_results_confmatrix$overall["Accuracy"],
+                          full_test_results_confmatrix$byClass["Sensitivity"],
+                          full_downsampled_test_results_confmatrix$byClass["Sensitivity"],
+                          nucleotide_test_results_confmatrix$byClass["Sensitivity"],
+                          nucleotide_downsampled_test_results_confmatrix$byClass["Sensitivity"],
+                          full_test_results_confmatrix$byClass["Specificity"],
+                          full_downsampled_test_results_confmatrix$byClass["Specificity"],
+                          nucleotide_test_results_confmatrix$byClass["Specificity"],
+                          nucleotide_downsampled_test_results_confmatrix$byClass["Specificity"]),
+                        nrow = 3, ncol = 4, byrow = TRUE,
+                        dimnames = list(c("Accuracy", "Sensitivity", "Specificity"),
+                                        c("full","full_downsampled","nucleotide","nucleotide_downssampled")))
+
+barplot(test_result_matrix, beside = TRUE, legend.text = TRUE, ylim = c(0,1), main = "Results from test set",
+        xlab = "Experiment", cex.names = 0.9)
+
+# Results of the hESC set
+hESC_result_matrix <- matrix(c(full_hESC_results_confmatrix$overall["Accuracy"],
+                               full_downsampled_hESC_results_confmatrix$overall["Accuracy"],
+                               nucleotide_hESC_results_confmatrix$overall["Accuracy"],
+                               nucleotide_downsampled_hESC_results_confmatrix$overall["Accuracy"],
+                               full_hESC_results_confmatrix$byClass["Sensitivity"],
+                               full_downsampled_hESC_results_confmatrix$byClass["Sensitivity"],
+                               nucleotide_hESC_results_confmatrix$byClass["Sensitivity"],
+                               nucleotide_downsampled_hESC_results_confmatrix$byClass["Sensitivity"],
+                               full_hESC_results_confmatrix$byClass["Specificity"],
+                               full_downsampled_hESC_results_confmatrix$byClass["Specificity"],
+                               nucleotide_hESC_results_confmatrix$byClass["Specificity"],
+                               nucleotide_downsampled_hESC_results_confmatrix$byClass["Specificity"]),
+                             nrow = 3, ncol = 4, byrow = TRUE,
+                             dimnames = list(c("Accuracy", "Sensitivity", "Specificity"),
+                                             c("full","full_downsampled","nucleotide","nucleotide_downsampled")))
+
+barplot(hESC_result_matrix, beside = TRUE, legend.text = TRUE, ylim = c(0,1), main = "Reults from hESC set",
+        xlab = "Experiment", cex.names = 0.9)
+
+# Variable importance plots
+barplot(head(full_varimp[["importance"]][["Overall"]], 10), names.arg = row.names(head(full_varimp[["importance"]], 10)), cex.names = 0.5)

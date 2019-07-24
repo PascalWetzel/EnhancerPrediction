@@ -30,6 +30,10 @@ set.seed(3031)
 
 ##########
 
+### Functions
+
+##########
+
 # Function to build training set, downsampled training set and test set
 traintest <- function(df, p = 0.8){
   # Build factor for annotation variable (if not already)
@@ -71,25 +75,27 @@ gradientboosting <- function(training){
 
 ##########
 
+### Models
+
+##########
+
+## Full data
+
 # Build the full dataframe
-df <- cbind(nucleotidefreq, cage[,-(1:4)], dnase[,-(1:4)], groseq[,-(1:4)], h3k27ac[,-(1:4)], h3k4me1[,-(1:4)],
-            polr2a[,-(1:4)], rnaseq[,-(1:4)], totalrnaseq[,-(1:4)])
-boxplot(df[,5:89],outline=FALSE,col="cornflowerblue")
+df <- cbind(nucleotidefreq, cage$plussignal, cage$minussignal, dnase$signals, groseq$plussignal, groseq$minussignal, h3k27ac$signals,
+            h3k4me1$signals, polr2a$signals, rnaseq$plussignal, rnaseq$minussignal, totalrnaseq$plussignal, totalrnaseq$minussignal)
 df$Annotation <- factor(df$Annotation)
 
+# Boxplot of kmers
+boxplot(df[,5:89],outline=FALSE,col="cornflowerblue", main="kmers signals", xlab="kmers", ylab="Signals")
+
 # hesc dataframe
-df_h <- cbind(nucleotidefreq_h, cage_h[,-(1:4)], dnase_h[,-(1:4)], groseq_h[,-(1:4)], h3k27ac_h[,-(1:4)],
-              h3k4me1_h[,-(1:4)], polr2a_h[,-(1:4)], rnaseq_h[,-(1:4)], totalrnaseq_h[,-(1:4)])
+df_h <- cbind(nucleotidefreq_h, cage_h$plussignal, cage_h$minussignal, dnase_h$signals, groseq_h$plussignal, groseq_h$minussignal,
+              h3k27ac_h$signals, h3k4me1_h$signals, polr2a_h$signals, rnaseq_h$plussignal, rnaseq_h$minussignal,
+              totalrnaseq_h$plussignal, totalrnaseq_h$minussignal)
 df_h$Annotation <- factor(df_h$Annotation)
 colnames(df_h) <- colnames(df) # Gm12878 and hESC dataframe must have the same colnames
 
-##########
-
-# Tests
-
-##########
-
-# Full data
 # Use function to get training set, downsampled training set and test set
 full_traintest <- traintest(df, 0.8)
 full_training <- full_traintest[[1]]
@@ -136,7 +142,8 @@ full_downsampled_varimp
 
 ##########
 
-# Only nucleotidefreq data
+## Only nucleotidefreq data
+
 # Use function to get training set, downsampled training set and test set
 nucleotide_traintest <- traintest(nucleotidefreq, 0.8)
 nucleotide_training <- nucleotide_traintest[[1]]
@@ -187,7 +194,68 @@ nucleotide_downsampled_varimp
 
 ##########
 
-# Analysis
+## Nucleotidefreq and DNAse-seq data
+
+# Build the dataframe with nucleotidefreq and DNAse-seq data
+nucleotide_dnase_df <- cbind(nucleotidefreq, dnase$signals)
+nucleotide_dnase_df$Annotation <- factor(nucleotide_dnase_df$Annotation)
+
+# hesc dataframe
+nucleotide_dnase_df_h <- cbind(nucleotidefreq_h, dnase_h$signals)
+nucleotide_dnase_df_h$Annotation <- factor(nucleotide_dnase_df_h$Annotation)
+colnames(nucleotide_dnase_df_h) <- colnames(nucleotide_dnase_df) # Gm12878 and hESC dataframe must have the same colnames
+
+# Use function to get training set, downsampled training set and test set
+nucleotide_dnase_traintest <- traintest(nucleotide_dnase_df, 0.8)
+nucleotide_dnase_training <- nucleotide_dnase_traintest[[1]]
+nucleotide_dnase_downsampled_training <- nucleotide_dnase_traintest[[2]]
+nucleotide_dnase_testing <- nucleotide_dnase_traintest[[3]]
+
+# Use the function to build the model with parameter tuning
+system.time(nucleotide_dnase_model <- gradientboosting(nucleotide_dnase_training))
+system.time(nucleotide_dnase_downsampled_model <- gradientboosting(nucleotide_dnase_downsampled_training))
+
+# Best parameters by cross-validation accuracy
+nucleotide_dnase_model$bestTune
+nucleotide_dnase_downsampled_model$bestTune
+
+# All results
+nucleotide_dnase_results <- nucleotide_dnase_model$results
+nucleotide_dnase_downsampled_results <- nucleotide_dnase_downsampled_model$results
+
+# Write the results to files
+write.table(nucleotide_dnase_results, file = "results/nucleotide_dnase_results.txt", quote = FALSE, sep = "\t",
+            row.names = TRUE, col.names = TRUE)
+write.table(nucleotide_dnase_downsampled_results, file = "results/nucleotide_dnase_downsampled_results.txt", quote = FALSE, sep = "\t",
+            row.names = TRUE, col.names = TRUE)
+
+# Results on the test set
+nucleotide_dnase_test_results <- predict(nucleotide_dnase_model, subset(nucleotide_dnase_testing, select = -Annotation))
+nucleotide_dnase_test_results_confmatrix <- confusionMatrix(data = nucleotide_dnase_test_results,
+                                                            reference = nucleotide_dnase_testing$Annotation)
+nucleotide_dnase_downsampled_test_results <- predict(nucleotide_dnase_downsampled_model,
+                                                     subset(nucleotide_dnase_testing, select = -Annotation))
+nucleotide_dnase_downsampled_test_results_confmatrix <- confusionMatrix(data = nucleotide_dnase_downsampled_test_results,
+                                                                        reference = nucleotide_dnase_testing$Annotation)
+
+# Results on the hESC data
+nucleotide_dnase_hESC_results <- predict(nucleotide_dnase_model, subset(nucleotide_dnase_df_h, select = -Annotation))
+nucleotide_dnase_hESC_results_confmatrix <- confusionMatrix(data = nucleotide_dnase_hESC_results,
+                                                            reference = nucleotide_dnase_df_h$Annotation)
+nucleotide_dnase_downsampled_hESC_results <- predict(nucleotide_dnase_downsampled_model,
+                                                     subset(nucleotide_dnase_df_h, select = -Annotation))
+nucleotide_dnase_downsampled_hESC_results_confmatrix <- confusionMatrix(data = nucleotide_dnase_downsampled_hESC_results,
+                                                                        reference = nucleotide_dnase_df_h$Annotation)
+
+# Variable importance
+nucleotide_dnase_varimp <- varImp(nucleotide_dnase_model)
+nucleotide_dnase_varimp
+nucleotide_dnase_downsampled_varimp <- varImp(nucleotide_dnase_downsampled_model)
+nucleotide_dnase_downsampled_varimp
+
+##########
+
+### Analysis
 
 ##########
 
@@ -209,7 +277,7 @@ test_result_matrix <- matrix(c(full_test_results_confmatrix$overall["Accuracy"],
                                         c("full","full_downsampled","nucleotide","nucleotide_downssampled")))
 
 barplot(test_result_matrix, beside = TRUE, legend.text = TRUE, ylim = c(0,1), main = "Results from test set",
-        xlab = "Experiment", cex.names = 0.9)
+        xlab = "Experiment", ylab = "Values", cex.names = 0.9)
 
 # Results of the hESC set
 hESC_result_matrix <- matrix(c(full_hESC_results_confmatrix$overall["Accuracy"],
@@ -229,7 +297,19 @@ hESC_result_matrix <- matrix(c(full_hESC_results_confmatrix$overall["Accuracy"],
                                              c("full","full_downsampled","nucleotide","nucleotide_downsampled")))
 
 barplot(hESC_result_matrix, beside = TRUE, legend.text = TRUE, ylim = c(0,1), main = "Reults from hESC set",
-        xlab = "Experiment", cex.names = 0.9)
+        xlab = "Experiment", ylab = "Values", cex.names = 0.9)
 
 # Variable importance plots
-barplot(head(full_varimp[["importance"]][["Overall"]], 10), names.arg = row.names(head(full_varimp[["importance"]], 10)), cex.names = 0.5)
+# Full data
+barplot(head(full_varimp[["importance"]][["Overall"]], 5), names.arg = row.names(head(full_varimp[["importance"]], 5)),
+        main = "Variable importance full data", xlab = "Data type", ylab = "Importance")
+barplot(head(full_downsampled_varimp[["importance"]][["Overall"]], 5),
+        names.arg = row.names(head(full_downsampled_varimp[["importance"]], 5)),
+        main = "Variable importance full downsampled data", xlab = "Data type", ylab = "Importance")
+
+# Nucleotidefreq only
+barplot(head(nucleotide_varimp[["importance"]][["Overall"]], 10), names.arg = row.names(head(nucleotide_varimp[["importance"]], 10)),
+        main = "Variable importance nucleotidefreq", xlab = "Data type", ylab = "Importance")
+barplot(head(nucleotide_downsampled_varimp[["importance"]][["Overall"]], 10),
+        names.arg = row.names(head(nucleotide_downsampled_varimp[["importance"]], 10)),
+        main = "Variable importance nucleotidefreq downsampled", xlab = "Data type", ylab = "Importance")

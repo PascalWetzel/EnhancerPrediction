@@ -1,14 +1,14 @@
 ---
 title: "Data construction"
 author: "Pascal Wetzel"
-date: "18 7 2019"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
 output: 
   html_document: 
     keep_md: yes
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, eval = TRUE, message = FALSE)
+knitr::opts_chunk$set(echo = TRUE, eval = TRUE, message = FALSE, cache = TRUE)
 ```
 
 ## Load packages

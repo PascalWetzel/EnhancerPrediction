@@ -28,7 +28,7 @@ library(BSgenome.Hsapiens.UCSC.hg19)
 
 Load the genome, annotation, blacklist and P300 peak data.
 
-```{R data}
+```{r data}
 # The genome
 genome <- BSgenome.Hsapiens.UCSC.hg19
 
@@ -58,7 +58,7 @@ The function to build the set of putative enhancer regions.
 2. Resize the overlaps to regionsize (`r regionsize`) and center them around the peak (details see function)
 3. Filter out the regions that overlap a promoter
 
-```{R positive function}
+```{r positive function}
 enhancer_regions <- function(narrowpeaks, allpeaks, interactions, regionsize){
   # Get the overlaps of the p300 peaks and the interaction data
   overlap <- subsetByOverlaps(narrowpeaks, interactions)

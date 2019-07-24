@@ -28,7 +28,7 @@ library(BSgenome.Hsapiens.UCSC.hg19)
 
 Load the genome and the positive and negative regions of hESC and GM12878.
 
-```{R data}
+```{r data}
 genome <- BSgenome.Hsapiens.UCSC.hg19
 positive_gr_hesc <- readBed("positive_regions_hesc.bed")
 negative_gr_hesc <- readBed("negative_regions_hesc.bed")
@@ -40,7 +40,7 @@ negative_gr_gm12878 <- readBed("negative_regions_gm12878.bed")
 
 The function to get the (di-/tri-)nucliotidefrequency.
 
-```{R nucleotidefrequency function}
+```{r nucleotidefrequency function}
 freq <- function(genome, positive_regions, negative_regions){
   # Get the subsequences from the GRanges objects
   positive_sequences <- getSeq(genome, positive_regions)

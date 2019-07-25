@@ -659,9 +659,12 @@ Sorted order of the accuracy of the different models (only downsampled models)
 ```{r accuracy results}
 accuracy_results <- c(full = full_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
                       nucleotide = nucleotide_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
-                      nucleotide_dnase = nucleotide_dnase_downsampled_test_results_confmatrix$overall["Accuracy"][[1]])
+                      nucleotide_dnase = nucleotide_dnase_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      nucleotide_rnaseq = nucleotide_rnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      nucleotide_totalrnaseq = nucleotide_totalrnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      dnase = dnase_downsampled_test_results_confmatrix$overall["Accuracy"][[1]])
 barplot(sort(accuracy_results, decreasing = TRUE), ylim = c(0,1), main = "Accuracy of the different models", xlab = "Model",
-        ylab = "Accuracy"[[1]], cex.names = 0.8)
+        ylab = "Accuracy"[[1]], cex.names = 0.7)
 ```
 
 ### Variable importance plots

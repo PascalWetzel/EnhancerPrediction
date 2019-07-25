@@ -351,6 +351,246 @@ nucleotide_dnase_downsampled_varimp <- varImp(nucleotide_dnase_downsampled_model
 nucleotide_dnase_downsampled_varimp
 ```
 
+### Nucleotidefrequency and RNA-seq based model
+
+A model based on the nucleotidefrequency and RNA-seq data.
+
+```{r nucleotide rna dataframe}
+# Build the GM12878 dataframe
+nucleotide_rnaseq_df <- cbind(nucleotidefreq, rnaseq$plussignal, rnaseq$minussignal)
+nucleotide_rnaseq_df$Annotation <- factor(nucleotide_rnaseq_df$Annotation)
+
+# Build the hESC dataframe
+nucleotide_rnaseq_df_h <- cbind(nucleotidefreq_h, rnaseq_h$plussignal, rnaseq$minussignal)
+nucleotide_rnaseq_df_h$Annotation <- factor(nucleotide_rnaseq_df_h$Annotation)
+colnames(nucleotide_rnaseq_df_h) <- colnames(nucleotide_rnaseq_df) # Gm12878 and hESC dataframe must have the same colnames
+```
+
+Use the function to get the training set, the donwsampled training set and the test set.
+
+```{r nucleotide rna traintest}
+nucleotide_rnaseq_traintest <- traintest(nucleotide_rnaseq_df, 0.8)
+nucleotide_rnaseq_training <- nucleotide_rnaseq_traintest[[1]]
+nucleotide_rnaseq_downsampled_training <- nucleotide_rnaseq_traintest[[2]]
+nucleotide_rnaseq_testing <- nucleotide_rnaseq_traintest[[3]]
+```
+
+Use the function to build the model with parameter tuning. One model based on the full training set and one model based on the downsampled training set.
+
+```{r nucleotide rna gradient boosting, cache = TRUE}
+system.time(nucleotide_rnaseq_model <- gradientboosting(nucleotide_rnaseq_training))
+system.time(nucleotide_rnaseq_downsampled_model <- gradientboosting(nucleotide_rnaseq_downsampled_training))
+```
+
+The best parameters by cross-validation accuracy.
+
+```{r nucleotide rna best parameter}
+nucleotide_rnaseq_model$bestTune
+nucleotide_rnaseq_downsampled_model$bestTune
+```
+
+Get the results from parameter tuning and write them to a file.
+
+```{r nucleotide rna parameter tuning results}
+# The results from parameter tuning
+nucleotide_rnaseq_results <- nucleotide_rnaseq_model$results
+nucleotide_rnaseq_downsampled_results <- nucleotide_rnaseq_downsampled_model$results
+
+# Write the results to files
+write.table(nucleotide_rnaseq_results, file = "results/nucleotide_rnaseq_results.txt", quote = FALSE, sep = "\t",
+            row.names = TRUE, col.names = TRUE)
+write.table(nucleotide_rnaseq_downsampled_results, file = "results/nucleotide_rnaseq_downsampled_results.txt", quote = FALSE, sep = "\t",
+            row.names = TRUE, col.names = TRUE)
+```
+
+The results of the models on the test set.
+
+```{r nucleotide rna test results}
+nucleotide_rnaseq_test_results <- predict(nucleotide_rnaseq_model, subset(nucleotide_rnaseq_testing, select = -Annotation))
+nucleotide_rnaseq_test_results_confmatrix <- confusionMatrix(data = nucleotide_rnaseq_test_results,
+                                                            reference = nucleotide_rnaseq_testing$Annotation)
+nucleotide_rnaseq_downsampled_test_results <- predict(nucleotide_rnaseq_downsampled_model,
+                                                     subset(nucleotide_rnaseq_testing, select = -Annotation))
+nucleotide_rnaseq_downsampled_test_results_confmatrix <- confusionMatrix(data = nucleotide_rnaseq_downsampled_test_results,
+                                                                        reference = nucleotide_rnaseq_testing$Annotation)
+```
+
+The results of the models on the hESC set.
+
+```{r nucleotide rna hESC results}
+nucleotide_rnaseq_hESC_results <- predict(nucleotide_rnaseq_model, subset(nucleotide_rnaseq_df_h, select = -Annotation))
+nucleotide_rnaseq_hESC_results_confmatrix <- confusionMatrix(data = nucleotide_rnaseq_hESC_results,
+                                                            reference = nucleotide_rnaseq_df_h$Annotation)
+nucleotide_rnaseq_downsampled_hESC_results <- predict(nucleotide_rnaseq_downsampled_model,
+                                                     subset(nucleotide_rnaseq_df_h, select = -Annotation))
+nucleotide_rnaseq_downsampled_hESC_results_confmatrix <- confusionMatrix(data = nucleotide_rnaseq_downsampled_hESC_results,
+                                                                        reference = nucleotide_rnaseq_df_h$Annotation)
+```
+
+The variable importance for the models based on caret::varImp().
+
+````{r nucleotide rna variable importance}
+nucleotide_rnaseq_varimp <- varImp(nucleotide_rnaseq_model)
+nucleotide_rnaseq_varimp
+nucleotide_rnaseq_downsampled_varimp <- varImp(nucleotide_rnaseq_downsampled_model)
+nucleotide_rnaseq_downsampled_varimp
+```
+
+### Nucleotidefrequency and totalRNA-seq based model
+
+A model based on the nucleotidefrequency and totalRNA-seq data.
+
+```{r nucleotide totalrna dataframe}
+# Build the GM12878 dataframe
+nucleotide_totalrnaseq_df <- cbind(nucleotidefreq, totalrnaseq$plussignal, totalrnaseq$minussignal)
+nucleotide_totalrnaseq_df$Annotation <- factor(nucleotide_totalrnaseq_df$Annotation)
+
+# Build the hESC dataframe
+nucleotide_totalrnaseq_df_h <- cbind(nucleotidefreq_h, totalrnaseq_h$plussignal, totalrnaseq$minussignal)
+nucleotide_totalrnaseq_df_h$Annotation <- factor(nucleotide_totalrnaseq_df_h$Annotation)
+colnames(nucleotide_totalrnaseq_df_h) <- colnames(nucleotide_totalrnaseq_df) # Gm12878 and hESC dataframe must have the same colnames
+```
+
+Use the function to get the training set, the donwsampled training set and the test set.
+
+```{r nucleotide totalrna traintest}
+nucleotide_totalrnaseq_traintest <- traintest(nucleotide_totalrnaseq_df, 0.8)
+nucleotide_totalrnaseq_training <- nucleotide_totalrnaseq_traintest[[1]]
+nucleotide_totalrnaseq_downsampled_training <- nucleotide_totalrnaseq_traintest[[2]]
+nucleotide_totalrnaseq_testing <- nucleotide_totalrnaseq_traintest[[3]]
+```
+
+Use the function to build the model with parameter tuning. One model based on the full training set and one model based on the downsampled training set.
+
+```{r nucleotide totalrna gradient boosting, cache = TRUE}
+system.time(nucleotide_totalrnaseq_model <- gradientboosting(nucleotide_totalrnaseq_training))
+system.time(nucleotide_totalrnaseq_downsampled_model <- gradientboosting(nucleotide_totalrnaseq_downsampled_training))
+```
+
+The best parameters by cross-validation accuracy.
+
+```{r nucleotide totalrna best parameter}
+nucleotide_totalrnaseq_model$bestTune
+nucleotide_totalrnaseq_downsampled_model$bestTune
+```
+
+Get the results from parameter tuning and write them to a file.
+
+```{r nucleotide totalrna parameter tuning results}
+# The results from parameter tuning
+nucleotide_totalrnaseq_results <- nucleotide_totalrnaseq_model$results
+nucleotide_totalrnaseq_downsampled_results <- nucleotide_totalrnaseq_downsampled_model$results
+
+# Write the results to files
+write.table(nucleotide_totalrnaseq_results, file = "results/nucleotide_totalrnaseq_results.txt", quote = FALSE, sep = "\t",
+            row.names = TRUE, col.names = TRUE)
+write.table(nucleotide_totalrnaseq_downsampled_results, file = "results/nucleotide_totalrnaseq_downsampled_results.txt",
+            quote = FALSE, sep = "\t", row.names = TRUE, col.names = TRUE)
+```
+
+The results of the models on the test set.
+
+```{r nucleotide totalrna test results}
+nucleotide_totalrnaseq_test_results <- predict(nucleotide_totalrnaseq_model, subset(nucleotide_totalrnaseq_testing, select = -Annotation))
+nucleotide_totalrnaseq_test_results_confmatrix <- confusionMatrix(data = nucleotide_totalrnaseq_test_results,
+                                                             reference = nucleotide_totalrnaseq_testing$Annotation)
+nucleotide_totalrnaseq_downsampled_test_results <- predict(nucleotide_totalrnaseq_downsampled_model,
+                                                      subset(nucleotide_totalrnaseq_testing, select = -Annotation))
+nucleotide_totalrnaseq_downsampled_test_results_confmatrix <- confusionMatrix(data = nucleotide_totalrnaseq_downsampled_test_results,
+                                                                         reference = nucleotide_totalrnaseq_testing$Annotation)
+```
+
+The results of the models on the hESC set.
+
+```{r nucleotide totalrna hESC results}
+nucleotide_totalrnaseq_hESC_results <- predict(nucleotide_totalrnaseq_model, subset(nucleotide_totalrnaseq_df_h, select = -Annotation))
+nucleotide_totalrnaseq_hESC_results_confmatrix <- confusionMatrix(data = nucleotide_totalrnaseq_hESC_results,
+                                                             reference = nucleotide_totalrnaseq_df_h$Annotation)
+nucleotide_totalrnaseq_downsampled_hESC_results <- predict(nucleotide_totalrnaseq_downsampled_model,
+                                                      subset(nucleotide_totalrnaseq_df_h, select = -Annotation))
+nucleotide_totalrnaseq_downsampled_hESC_results_confmatrix <- confusionMatrix(data = nucleotide_totalrnaseq_downsampled_hESC_results,
+                                                                         reference = nucleotide_totalrnaseq_df_h$Annotation)
+```
+
+The variable importance for the models based on caret::varImp().
+
+````{r nucleotide totalrna variable importance}
+nucleotide_totalrnaseq_varimp <- varImp(nucleotide_totalrnaseq_model)
+nucleotide_totalrnaseq_varimp
+nucleotide_totalrnaseq_downsampled_varimp <- varImp(nucleotide_totalrnaseq_downsampled_model)
+nucleotide_totalrnaseq_downsampled_varimp
+```
+
+### DNAse-seq based model
+
+A model based only on the DNAse-seq data. Use the function to get the training set, the donwsampled training set and the test set.
+
+```{r dnase traintest}
+dnase_traintest <- traintest(dnase, 0.8)
+dnase_training <- dnase_traintest[[1]]
+dnase_downsampled_training <- dnase_traintest[[2]]
+dnase_testing <- dnase_traintest[[3]]
+```
+
+Use the function to build the model with parameter tuning. One model based on the full training set and one model based on the downsampled training set.
+
+```{r dnase gradient boosting, cache = TRUE}
+system.time(dnase_model <- gradientboosting(dnase_training))
+system.time(dnase_downsampled_model <- gradientboosting(dnase_downsampled_training))
+```
+
+The best parameters by cross-validation accuracy.
+
+```{r dnase best parameter}
+dnase_model$bestTune
+dnase_downsampled_model$bestTune
+```
+
+Get the results from parameter tuning and write them to a file.
+
+```{r dnase parameter tuning results}
+# The results from parameter tuning
+dnase_results <- dnase_model$results
+dnase_downsampled_results <- dnase_downsampled_model$results
+
+# Write the results to files
+write.table(dnase_results, file = "results/dnase_results.txt", quote = FALSE, sep = "\t",
+            row.names = TRUE, col.names = TRUE)
+write.table(dnase_downsampled_results, file = "results/dnase_downsampled_results.txt", quote = FALSE, sep = "\t",
+            row.names = TRUE, col.names = TRUE)
+```
+
+The results of the models on the test set.
+
+```{r dnase test results}
+dnase_test_results <- predict(dnase_model, subset(dnase_testing, select = -Annotation))
+dnase_test_results_confmatrix <- confusionMatrix(data = dnase_test_results, reference = dnase_testing$Annotation)
+dnase_downsampled_test_results <- predict(dnase_downsampled_model,
+                                               subset(dnase_testing, select = -Annotation))
+dnase_downsampled_test_results_confmatrix <- confusionMatrix(data = dnase_downsampled_test_results,
+                                                                  reference = dnase_testing$Annotation)
+```
+
+The results of the models on the hESC set.
+
+```{r dnase hESC results}
+dnase_hESC_results <- predict(dnase_model, subset(dnase_h, select = -Annotation))
+dnase_hESC_results_confmatrix <- confusionMatrix(data = dnase_hESC_results, reference = factor(dnase_h$Annotation))
+dnase_downsampled_hESC_results <- predict(dnase_downsampled_model,
+                                               subset(dnase_h, select = -Annotation))
+dnase_downsampled_hESC_results_confmatrix <- confusionMatrix(data = dnase_downsampled_hESC_results,
+                                                                  reference = factor(dnase_h$Annotation))
+```
+
+The variable importance for the models based on caret::varImp().
+
+````{r dnase variable importance}
+dnase_varimp <- varImp(dnase_model)
+dnase_varimp
+dnase_downsampled_varimp <- varImp(dnase_downsampled_model)
+dnase_downsampled_varimp
+```
+
 ## Analysis
 
 ### Accuracy/Sensitivity/Specificity plots

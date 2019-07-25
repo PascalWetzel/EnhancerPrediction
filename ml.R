@@ -264,40 +264,60 @@ test_result_matrix <- matrix(c(full_test_results_confmatrix$overall["Accuracy"],
                           full_downsampled_test_results_confmatrix$overall["Accuracy"],
                           nucleotide_test_results_confmatrix$overall["Accuracy"],
                           nucleotide_downsampled_test_results_confmatrix$overall["Accuracy"],
+                          nucleotide_dnase_test_results_confmatrix$overall["Accuracy"],
+                          nucleotide_dnase_downsampled_test_results_confmatrix$overall["Accuracy"],
                           full_test_results_confmatrix$byClass["Sensitivity"],
                           full_downsampled_test_results_confmatrix$byClass["Sensitivity"],
                           nucleotide_test_results_confmatrix$byClass["Sensitivity"],
                           nucleotide_downsampled_test_results_confmatrix$byClass["Sensitivity"],
+                          nucleotide_dnase_test_results_confmatrix$byClass["Sensitivity"],
+                          nucleotide_dnase_downsampled_test_results_confmatrix$byClass["Sensitivity"],
                           full_test_results_confmatrix$byClass["Specificity"],
                           full_downsampled_test_results_confmatrix$byClass["Specificity"],
                           nucleotide_test_results_confmatrix$byClass["Specificity"],
-                          nucleotide_downsampled_test_results_confmatrix$byClass["Specificity"]),
-                        nrow = 3, ncol = 4, byrow = TRUE,
+                          nucleotide_downsampled_test_results_confmatrix$byClass["Specificity"],
+                          nucleotide_dnase_test_results_confmatrix$byClass["Specificity"],
+                          nucleotide_dnase_downsampled_test_results_confmatrix$byClass["Specificity"]),
+                        nrow = 3, ncol = 6, byrow = TRUE,
                         dimnames = list(c("Accuracy", "Sensitivity", "Specificity"),
-                                        c("full","full_downsampled","nucleotide","nucleotide_downssampled")))
+                                        c("full","full_down","nucleotide","nucleotide_down", "nucleotide_dnase", "nucleotide_dnase_down")))
 
 barplot(test_result_matrix, beside = TRUE, legend.text = TRUE, ylim = c(0,1), main = "Results from test set",
-        xlab = "Experiment", ylab = "Values", cex.names = 0.9)
+        xlab = "Experiment", ylab = "Values", cex.names = 1, args.legend = list(x = "topright", inset = c(0,-0.15)))
 
 # Results of the hESC set
 hESC_result_matrix <- matrix(c(full_hESC_results_confmatrix$overall["Accuracy"],
                                full_downsampled_hESC_results_confmatrix$overall["Accuracy"],
                                nucleotide_hESC_results_confmatrix$overall["Accuracy"],
                                nucleotide_downsampled_hESC_results_confmatrix$overall["Accuracy"],
+                               nucleotide_dnase_hESC_results_confmatrix$overall["Accuracy"],
+                               nucleotide_dnase_downsampled_hESC_results_confmatrix$overall["Accuracy"],
                                full_hESC_results_confmatrix$byClass["Sensitivity"],
                                full_downsampled_hESC_results_confmatrix$byClass["Sensitivity"],
                                nucleotide_hESC_results_confmatrix$byClass["Sensitivity"],
                                nucleotide_downsampled_hESC_results_confmatrix$byClass["Sensitivity"],
+                               nucleotide_dnase_hESC_results_confmatrix$byClass["Sensitivity"],
+                               nucleotide_dnase_downsampled_hESC_results_confmatrix$byClass["Sensitivity"],
                                full_hESC_results_confmatrix$byClass["Specificity"],
                                full_downsampled_hESC_results_confmatrix$byClass["Specificity"],
                                nucleotide_hESC_results_confmatrix$byClass["Specificity"],
-                               nucleotide_downsampled_hESC_results_confmatrix$byClass["Specificity"]),
-                             nrow = 3, ncol = 4, byrow = TRUE,
+                               nucleotide_downsampled_hESC_results_confmatrix$byClass["Specificity"],
+                               nucleotide_dnase_hESC_results_confmatrix$byClass["Specificity"],
+                               nucleotide_dnase_downsampled_hESC_results_confmatrix$byClass["Specificity"]),
+                             nrow = 3, ncol = 6, byrow = TRUE,
                              dimnames = list(c("Accuracy", "Sensitivity", "Specificity"),
-                                             c("full","full_downsampled","nucleotide","nucleotide_downsampled")))
+                                             c("full","full_down","nucleotide","nucleotide_down",
+                                               "nucleotide_dnase", "nucleotide_dnase_down")))
 
 barplot(hESC_result_matrix, beside = TRUE, legend.text = TRUE, ylim = c(0,1), main = "Reults from hESC set",
-        xlab = "Experiment", ylab = "Values", cex.names = 0.9)
+        xlab = "Experiment", ylab = "Values", cex.names = 1, args.legend = list(x = "topright", inset = c(0,-0.15)))
+
+# Sorted order of the accuracy of the different models (only downsampled models)
+accuracy_results <- c(full = full_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      nucleotide = nucleotide_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      nucleotide_dnase = nucleotide_dnase_downsampled_test_results_confmatrix$overall["Accuracy"][[1]])
+barplot(sort(accuracy_results, decreasing = TRUE), ylim = c(0,1), main = "Accuracy of the different models", xlab = "Model",
+        ylab = "Accuracy"[[1]], cex.names = 0.8)
 
 # Variable importance plots
 # Full data
@@ -312,4 +332,12 @@ barplot(head(nucleotide_varimp[["importance"]][["Overall"]], 10), names.arg = ro
         main = "Variable importance nucleotidefreq", xlab = "Data type", ylab = "Importance")
 barplot(head(nucleotide_downsampled_varimp[["importance"]][["Overall"]], 10),
         names.arg = row.names(head(nucleotide_downsampled_varimp[["importance"]], 10)),
+        main = "Variable importance nucleotidefreq downsampled", xlab = "Data type", ylab = "Importance")
+
+# Nucleotidefreq and DNAse-seq data
+barplot(head(nucleotide_dnase_varimp[["importance"]][["Overall"]], 5),
+        names.arg = row.names(head(nucleotide_dnase_varimp[["importance"]], 5)),
+        main = "Variable importance nucleotidefreq", xlab = "Data type", ylab = "Importance")
+barplot(head(nucleotide_dnase_downsampled_varimp[["importance"]][["Overall"]], 5),
+        names.arg = row.names(head(nucleotide_dnase_downsampled_varimp[["importance"]], 5)),
         main = "Variable importance nucleotidefreq downsampled", xlab = "Data type", ylab = "Importance")

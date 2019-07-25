@@ -456,3 +456,7 @@ barplot(head(nucleotide_dnase_downsampled_varimp[["importance"]][["Overall"]], 5
         names.arg = row.names(head(nucleotide_dnase_downsampled_varimp[["importance"]], 5)),
         main = "Variable importance nucleotidefreq downsampled", xlab = "Data type", ylab = "Importance")
 ```
+
+```{r, include = FALSE}
+save.image(file = 'ml.RData')
+```

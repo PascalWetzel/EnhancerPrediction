@@ -257,3 +257,7 @@ negative_df_gm12878 <- data.frame(seqnames=seqnames(idr_negative_regions_gm12878
 write.table(negative_df_gm12878, file="negative_regions_gm12878.bed", quote=FALSE, sep="\t",
             row.names=FALSE, col.names=FALSE)
 ```
+
+```{r, include = FALSE}
+save.image(file = 'Regions.RData')
+```

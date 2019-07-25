@@ -293,3 +293,7 @@ signallist <- function(filelist, gr){
   return(matrixlist)
 }
 ```
+
+```{r, include = FALSE}
+save.image(file = 'Functions.RData')
+```

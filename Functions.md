@@ -1,7 +1,7 @@
 ---
 title: "Data construction"
 author: "Pascal Wetzel"
-date: "18 7 2019"
+date: "25 July, 2019"
 output: 
   html_document: 
     keep_md: yes
@@ -305,3 +305,5 @@ signallist <- function(filelist, gr){
   return(matrixlist)
 }
 ```
+
+

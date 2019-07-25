@@ -1,7 +1,7 @@
 ---
 title: "Positive and negative regions"
 author: "Pascal Wetzel"
-date: "18 July, 2019"
+date: "25 July, 2019"
 output: 
   html_document: 
     keep_md: yes
@@ -331,3 +331,5 @@ negative_df_gm12878 <- data.frame(seqnames=seqnames(idr_negative_regions_gm12878
 write.table(negative_df_gm12878, file="negative_regions_gm12878.bed", quote=FALSE, sep="\t",
             row.names=FALSE, col.names=FALSE)
 ```
+
+

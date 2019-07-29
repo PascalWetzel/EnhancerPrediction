@@ -583,15 +583,6 @@ dnase_downsampled_hESC_results_confmatrix <- confusionMatrix(data = dnase_downsa
                                                                   reference = factor(dnase_h$Annotation))
 ```
 
-The variable importance for the models based on caret::varImp().
-
-````{r dnase variable importance}
-dnase_varimp <- varImp(dnase_model)
-dnase_varimp
-dnase_downsampled_varimp <- varImp(dnase_downsampled_model)
-dnase_downsampled_varimp
-```
-
 ## Analysis
 
 ### Accuracy/Sensitivity/Specificity plots

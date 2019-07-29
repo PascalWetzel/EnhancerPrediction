@@ -420,12 +420,6 @@ dnase_downsampled_hESC_results <- predict(dnase_downsampled_model,
 dnase_downsampled_hESC_results_confmatrix <- confusionMatrix(data = dnase_downsampled_hESC_results,
                                                                   reference = factor(dnase_h$Annotation))
 
-# Variable importance
-dnase_varimp <- varImp(dnase_model)
-dnase_varimp
-dnase_downsampled_varimp <- varImp(dnase_downsampled_model)
-dnase_downsampled_varimp
-
 ##########
 
 ### Analysis

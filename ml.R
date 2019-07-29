@@ -63,8 +63,8 @@ gradientboosting <- function(training){
   model <- train(x = subset(training, select = -c(1,2,3,Annotation)), y = training$Annotation,
                  method = "xgbTree", trControl=trctrl,
                  # paramters to try for tuning
-                 tuneGrid = expand.grid(nrounds=c(100,200,500),
-                                       eta=c(0.05,0.1,0.3,0.5),
+                 tuneGrid = expand.grid(nrounds=c(200,500),
+                                       eta=c(0.05,0.1),
                                        max_depth=c(4,6,8),
                                        gamma=0,
                                        colsample_bytree=1,

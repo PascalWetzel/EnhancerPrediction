@@ -496,23 +496,13 @@ barplot(sort(accuracy_results, decreasing = TRUE), ylim = c(0,1), main = "Accura
 
 # Variable importance plots
 # Full data
-barplot(head(full_varimp[["importance"]][["Overall"]], 5), names.arg = row.names(head(full_varimp[["importance"]], 5)),
-        main = "Variable importance full data", xlab = "Data type", ylab = "Importance")
-barplot(head(full_downsampled_varimp[["importance"]][["Overall"]], 5),
-        names.arg = row.names(head(full_downsampled_varimp[["importance"]], 5)),
-        main = "Variable importance full downsampled data", xlab = "Data type", ylab = "Importance")
+plot(full_varimp, top = 10, main = "Variable importance full data")
+plot(full_downsampled_varimp, top = 10, main = "Variable importance full downsampled data")
 
 # Nucleotidefreq only
-barplot(head(nucleotide_varimp[["importance"]][["Overall"]], 10), names.arg = row.names(head(nucleotide_varimp[["importance"]], 10)),
-        main = "Variable importance nucleotidefreq", xlab = "Data type", ylab = "Importance")
-barplot(head(nucleotide_downsampled_varimp[["importance"]][["Overall"]], 10),
-        names.arg = row.names(head(nucleotide_downsampled_varimp[["importance"]], 10)),
-        main = "Variable importance nucleotidefreq downsampled", xlab = "Data type", ylab = "Importance")
+plot(nucleotide_varimp, top = 10, main = "Variable importance nucleotidefreq")
+plot(nucleotide_downsampled_varimp, top = 10, main = "Variable importance downsampled nucleotidefreq")
 
 # Nucleotidefreq and DNAse-seq data
-barplot(head(nucleotide_dnase_varimp[["importance"]][["Overall"]], 5),
-        names.arg = row.names(head(nucleotide_dnase_varimp[["importance"]], 5)),
-        main = "Variable importance nucleotidefreq", xlab = "Data type", ylab = "Importance")
-barplot(head(nucleotide_dnase_downsampled_varimp[["importance"]][["Overall"]], 5),
-        names.arg = row.names(head(nucleotide_dnase_downsampled_varimp[["importance"]], 5)),
-        main = "Variable importance nucleotidefreq downsampled", xlab = "Data type", ylab = "Importance")
+plot(nucleotide_dnase_varimp, top = 10, main = "Variable importance nucleotidefreq and DNAse-seq")
+plot(nucleotide_dnase_downsampled_varimp, top = 10, main = "Variable importance downsampled nucleotidefreq and DNAse-seq")

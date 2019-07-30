@@ -1,7 +1,7 @@
 ---
 title: "Gradient boosting models"
 author: "Pascal Wetzel"
-date: "29 July, 2019"
+date: "30 July, 2019"
 output: 
   html_document: 
     keep_md: yes
@@ -19,6 +19,8 @@ library(caret)
 library(pROC)
 library(xgboost)
 library(e1071)
+library(DALEX)
+library(ingredients)
 ```
 
 ## Load data
@@ -1177,51 +1179,140 @@ barplot(sort(accuracy_results, decreasing = TRUE), ylim = c(0,1), main = "Accura
 
 ![](ml_files/figure-html/accuracy results-1.png)<!-- -->
 
-### Variable importance plots
+### Variable importance plots (caret::varImp and DALEX::variable_importance)
 
 Variable importance for the full data model.
 
 
 ```r
-plot(full_varimp, top = 10, main = "Variable importance full data")
+# Caret
+plot(full_varimp, top = 10, main = "Variable importance full data (caret)")
 ```
 
 ![](ml_files/figure-html/full variable importance plots-1.png)<!-- -->
 
 ```r
-plot(full_downsampled_varimp, top = 10, main = "Variable importance full downsampled data")
+# DALEX
+full_explainer <- explain(full_model, data = subset(full_training, select = -c(1,2,3,Annotation)),
+                          y = as.numeric(full_training$Annotation), label = "Variable importance full data (DALEX)")
+full_vi <- variable_importance(full_explainer, n_sample = -1)
+```
+
+```
+## Warning: Please note that 'variable_importance()' is now deprecated, it is better to use 'ingredients::feature_importance()' instead.
+## Find examples and detailed introduction at: https://pbiecek.github.io/PM_VEE/featureImportance.html
+```
+
+```r
+plot(full_vi)
 ```
 
 ![](ml_files/figure-html/full variable importance plots-2.png)<!-- -->
+
+Variable importance for the full downsampled data model.
+
+
+```r
+# Caret
+plot(full_downsampled_varimp, top = 10, main = "Variable importance full downsampled data (caret)")
+```
+
+![](ml_files/figure-html/full downsampled variable importance plots-1.png)<!-- -->
+
+```r
+# Dalex
+full_downsampled_explainer <- explain(full_downsampled_model, data = subset(full_downsampled_training, select = -c(1,2,3,Annotation)),
+                                      y = as.numeric(full_downsampled_training$Annotation),
+                                      label = "Variable importance full downsampled data (DALEX)")
+full_downsampled_vi <- variable_importance(full_downsampled_explainer, n_sample = -1)
+plot(full_downsampled_vi)
+```
+
+![](ml_files/figure-html/full downsampled variable importance plots-2.png)<!-- -->
 
 Variable importance of the nucleotidefrequency based model.
 
 
 ```r
-plot(nucleotide_varimp, top = 10, main = "Variable importance nucleotidefreq")
+# Caret
+plot(nucleotide_varimp, top = 10, main = "Variable importance nucleotidefreq (caret)")
 ```
 
 ![](ml_files/figure-html/nucleotide variable importance plots-1.png)<!-- -->
 
 ```r
-plot(nucleotide_downsampled_varimp, top = 10, main = "Variable importance downsampled nucleotidefreq")
+# DALEX
+nucleotide_explainer <- explain(nucleotide_model, data = subset(nucleotide_training, select = -c(1,2,3,Annotation)),
+                          y = as.numeric(nucleotide_training$Annotation), label = "Variable importance nucleotidefreq (DALEX)")
+nucleotide_vi <- variable_importance(nucleotide_explainer, n_sample = -1)
+plot(nucleotide_vi)
 ```
 
 ![](ml_files/figure-html/nucleotide variable importance plots-2.png)<!-- -->
+
+Variable importance of the nucleotidefrequency downsampled based model.
+
+
+```r
+# Caret
+plot(nucleotide_downsampled_varimp, top = 10, main = "Variable importance downsampled nucleotidefreq (caret)")
+```
+
+![](ml_files/figure-html/nucleotide downsampled variable importance plots-1.png)<!-- -->
+
+```r
+# DALEX
+nucleotide_downsampled_explainer <- explain(nucleotide_downsampled_model,
+                                            data = subset(nucleotide_downsampled_training, select = -c(1,2,3,Annotation)),
+                                            y = as.numeric(nucleotide_downsampled_training$Annotation),
+                                            label = "Variable importance nucleotide downsampled nucleotidefreq (DALEX)")
+nucleotide_downsampled_vi <- variable_importance(nucleotide_downsampled_explainer, n_sample = -1)
+plot(nucleotide_downsampled_vi)
+```
+
+![](ml_files/figure-html/nucleotide downsampled variable importance plots-2.png)<!-- -->
 
 Variable importance of the nucleotidefrequency and DNAse-seq data based model.
 
 
 ```r
-plot(nucleotide_dnase_varimp, top = 10, main = "Variable importance nucleotidefreq and DNAse-seq")
+# Caret
+plot(nucleotide_dnase_varimp, top = 10, main = "Variable importance nucleotidefreq and DNAse-seq (caret)")
 ```
 
 ![](ml_files/figure-html/nucleotide dnase variable importance plots-1.png)<!-- -->
 
 ```r
-plot(nucleotide_dnase_downsampled_varimp, top = 10, main = "Variable importance downsampled nucleotidefreq and DNAse-seq")
+# Dalex
+nucleotide_dnase_explainer <- explain(nucleotide_dnase_model, data = subset(nucleotide_dnase_training, select = -c(1,2,3,Annotation)),
+                          y = as.numeric(nucleotide_dnase_training$Annotation),
+                          label = "Variable importance nucleotidefreq and DNAse-seq(DALEX)")
+nucleotide_dnase_vi <- variable_importance(nucleotide_dnase_explainer, n_sample = -1)
+plot(nucleotide_dnase_vi)
 ```
 
 ![](ml_files/figure-html/nucleotide dnase variable importance plots-2.png)<!-- -->
+
+Variable importance of the nucleotidefrequency and DNAse-seq data downsampled based model.
+
+
+```r
+# Caret
+plot(nucleotide_dnase_downsampled_varimp, top = 10, main = "Variable importance downsampled nucleotidefreq and DNAse-seq (caret)")
+```
+
+![](ml_files/figure-html/nucleotide dnase downsampled variable importance plots-1.png)<!-- -->
+
+```r
+# Dalex
+nucleotide_dnase_downsampled_explainer <- explain(nucleotide_dnase_downsampled_model,
+                                                  data = subset(nucleotide_dnase_downsampled_training, select = -c(1,2,3,Annotation)),
+                                                  y = as.numeric(nucleotide_dnase_downsampled_training$Annotation),
+                                                  label = "Variable importance downsampled nucleotidefreq and DNAse-seq (DALEX)")
+nucleotide_dnase_downsampled_vi <- variable_importance(nucleotide_dnase_downsampled_explainer, n_sample = -1)
+plot(nucleotide_dnase_downsampled_vi)
+```
+
+![](ml_files/figure-html/nucleotide dnase downsampled variable importance plots-2.png)<!-- -->
 
 

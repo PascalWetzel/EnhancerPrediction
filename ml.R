@@ -3,6 +3,8 @@ library(caret)
 library(pROC)
 library(xgboost)
 library(e1071)
+library(DALEX)
+library(ingredients)
 
 # Load data
 nucleotidefreq <- read.csv("results/gm12878/nucleotidefreq_gm12878.txt", sep = "\t")
@@ -489,15 +491,64 @@ accuracy_results <- c(full = full_downsampled_test_results_confmatrix$overall["A
 barplot(sort(accuracy_results, decreasing = TRUE), ylim = c(0,1), main = "Accuracy of the different models", xlab = "Model",
         ylab = "Accuracy"[[1]], cex.names = 0.7)
 
-# Variable importance plots
+# Variable importance plots (caret::varImp and DALEX::variable_importance)
+
 # Full data
-plot(full_varimp, top = 10, main = "Variable importance full data")
-plot(full_downsampled_varimp, top = 10, main = "Variable importance full downsampled data")
+# Caret
+plot(full_varimp, top = 10, main = "Variable importance full data (caret)")
+# DALEX
+full_explainer <- explain(full_model, data = subset(full_training, select = -c(1,2,3,Annotation)),
+                          y = as.numeric(full_training$Annotation), label = "Variable importance full data (DALEX)")
+full_vi <- variable_importance(full_explainer, n_sample = -1)
+plot(full_vi)
+
+# Downsampled
+# Caret
+plot(full_downsampled_varimp, top = 10, main = "Variable importance full downsampled data (caret)")
+# Dalex
+full_downsampled_explainer <- explain(full_downsampled_model, data = subset(full_downsampled_training, select = -c(1,2,3,Annotation)),
+                                      y = as.numeric(full_downsampled_training$Annotation),
+                                      label = "Variable importance full downsampled data (DALEX)")
+full_downsampled_vi <- variable_importance(full_downsampled_explainer, n_sample = -1)
+plot(full_downsampled_vi)
 
 # Nucleotidefreq only
-plot(nucleotide_varimp, top = 10, main = "Variable importance nucleotidefreq")
-plot(nucleotide_downsampled_varimp, top = 10, main = "Variable importance downsampled nucleotidefreq")
+# Caret
+plot(nucleotide_varimp, top = 10, main = "Variable importance nucleotidefreq (caret)")
+# DALEX
+nucleotide_explainer <- explain(nucleotide_model, data = subset(nucleotide_training, select = -c(1,2,3,Annotation)),
+                          y = as.numeric(nucleotide_training$Annotation), label = "Variable importance nucleotidefreq (DALEX)")
+nucleotide_vi <- variable_importance(nucleotide_explainer, n_sample = -1)
+plot(nucleotide_vi)
+
+# Downsampled
+# Caret
+plot(nucleotide_downsampled_varimp, top = 10, main = "Variable importance downsampled nucleotidefreq (caret)")
+# DALEX
+nucleotide_downsampled_explainer <- explain(nucleotide_downsampled_model,
+                                            data = subset(nucleotide_downsampled_training, select = -c(1,2,3,Annotation)),
+                                            y = as.numeric(nucleotide_downsampled_training$Annotation),
+                                            label = "Variable importance nucleotide downsampled nucleotidefreq (DALEX)")
+nucleotide_downsampled_vi <- variable_importance(nucleotide_downsampled_explainer, n_sample = -1)
+plot(nucleotide_downsampled_vi)
 
 # Nucleotidefreq and DNAse-seq data
-plot(nucleotide_dnase_varimp, top = 10, main = "Variable importance nucleotidefreq and DNAse-seq")
-plot(nucleotide_dnase_downsampled_varimp, top = 10, main = "Variable importance downsampled nucleotidefreq and DNAse-seq")
+# Caret
+plot(nucleotide_dnase_varimp, top = 10, main = "Variable importance nucleotidefreq and DNAse-seq (caret)")
+# Dalex
+nucleotide_dnase_explainer <- explain(nucleotide_dnase_model, data = subset(nucleotide_dnase_training, select = -c(1,2,3,Annotation)),
+                          y = as.numeric(nucleotide_dnase_training$Annotation),
+                          label = "Variable importance nucleotidefreq and DNAse-seq(DALEX)")
+nucleotide_dnase_vi <- variable_importance(nucleotide_dnase_explainer, n_sample = -1)
+plot(nucleotide_dnase_vi)
+
+# Downsampled
+# Caret
+plot(nucleotide_dnase_downsampled_varimp, top = 10, main = "Variable importance downsampled nucleotidefreq and DNAse-seq (caret)")
+# Dalex
+nucleotide_dnase_downsampled_explainer <- explain(nucleotide_dnase_downsampled_model,
+                                                  data = subset(nucleotide_dnase_downsampled_training, select = -c(1,2,3,Annotation)),
+                                                  y = as.numeric(nucleotide_dnase_downsampled_training$Annotation),
+                                                  label = "Variable importance downsampled nucleotidefreq and DNAse-seq (DALEX)")
+nucleotide_dnase_downsampled_vi <- variable_importance(nucleotide_dnase_downsampled_explainer, n_sample = -1)
+plot(nucleotide_dnase_downsampled_vi)

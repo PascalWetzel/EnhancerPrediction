@@ -1,10 +1,11 @@
 ---
 title: "Gradient boosting models"
 author: "Pascal Wetzel"
-date: "30 July, 2019"
+date: "06 August, 2019"
 output: 
   html_document: 
     keep_md: yes
+    code_folding: hide
 ---
 
 

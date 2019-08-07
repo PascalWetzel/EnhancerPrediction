@@ -6,10 +6,12 @@ output:
   html_document: 
     keep_md: yes
     code_folding: hide
+    toc: true
+    highlight: haddock
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, eval = TRUE, message = FALSE)
+knitr::opts_chunk$set(echo = TRUE, eval = TRUE, message = FALSE, warning = FALSE)
 ```
 
 ## Load packages
@@ -51,11 +53,8 @@ h3k4me1_h <- read.csv("results/hesc/H3K4me1_hesc.txt", sep = "\t")
 polr2a_h <- read.csv("results/hesc/POLR2A_hesc.txt", sep = "\t")
 rnaseq_h <- read.csv("results/hesc/RNA-seq_hesc.txt", sep = "\t")
 totalrnaseq_h <- read.csv("results/hesc/total-RNA-seq_hesc.txt", sep = "\t")
-```
 
-Set the random number seed for reproducibility
-
-```{r random seed}
+# Set the random number seed for reproducibility
 set.seed(3031)
 ```
 
@@ -588,11 +587,13 @@ dnase_downsampled_hESC_results_confmatrix <- confusionMatrix(data = dnase_downsa
 
 ## Analysis
 
-### Accuracy/Sensitivity/Specificity plots
+### Accuracy/Sensitivity/Specificity plots {.tabset .tabset-fade .tabset-pills}
+
+#### Test set
 
 The accuracy, sensitivity and specificity of the models on the test set.
 
-```{r results test set plot}
+```{r results test set plot, fig.height = 6}
 test_result_matrix <- matrix(c(full_test_results_confmatrix$overall["Accuracy"],
                           full_downsampled_test_results_confmatrix$overall["Accuracy"],
                           nucleotide_test_results_confmatrix$overall["Accuracy"],
@@ -616,12 +617,14 @@ test_result_matrix <- matrix(c(full_test_results_confmatrix$overall["Accuracy"],
                                         c("full","full_down","nucleotide","nucleotide_down", "nucleotide_dnase", "nucleotide_dnase_down")))
 
 barplot(test_result_matrix, beside = TRUE, legend.text = TRUE, ylim = c(0,1), main = "Results from test set",
-        xlab = "Experiment", ylab = "Values", cex.names = 1, args.legend = list(x = "topright", inset = c(0,-0.15)))
+        xlab = "Experiment", ylab = "Values", cex.names = 1, args.legend = list(x = "topright", inset = c(0,-0.1)))
 ```
+
+#### hESC set
 
 The accuracy, sensitivity and specificity of the models on the hESC set.
 
-```{r results hESC set plot}
+```{r results hESC set plot, fig.height = 6}
 hESC_result_matrix <- matrix(c(full_hESC_results_confmatrix$overall["Accuracy"],
                                full_downsampled_hESC_results_confmatrix$overall["Accuracy"],
                                nucleotide_hESC_results_confmatrix$overall["Accuracy"],
@@ -646,8 +649,10 @@ hESC_result_matrix <- matrix(c(full_hESC_results_confmatrix$overall["Accuracy"],
                                                "nucleotide_dnase", "nucleotide_dnase_down")))
 
 barplot(hESC_result_matrix, beside = TRUE, legend.text = TRUE, ylim = c(0,1), main = "Reults from hESC set",
-        xlab = "Experiment", ylab = "Values", cex.names = 1, args.legend = list(x = "topright", inset = c(0,-0.15)))
+        xlab = "Experiment", ylab = "Values", cex.names = 1, args.legend = list(x = "topright", inset = c(0,-0.1)))
 ```
+
+#### Datatype ranking
 
 Sorted order of the accuracy of the different models (only downsampled models)
 
@@ -662,7 +667,9 @@ barplot(sort(accuracy_results, decreasing = TRUE), ylim = c(0,1), main = "Accura
         ylab = "Accuracy"[[1]], cex.names = 0.7)
 ```
 
-### Variable importance plots (caret::varImp and DALEX::variable_importance)
+### Variable importance plots (caret::varImp and DALEX::variable_importance) {.tabset .tabset-fade .tabset-pills}
+
+#### Full model
 
 Variable importance for the full data model.
 
@@ -689,7 +696,9 @@ full_downsampled_vi <- variable_importance(full_downsampled_explainer, n_sample 
 plot(full_downsampled_vi)
 ```
 
-Variable importance of the nucleotidefrequency based model.
+#### Nucleotidefreq model
+
+Variable importance for the nucleotidefrequency based model.
 
 ```{r nucleotide variable importance plots}
 # Caret
@@ -701,7 +710,7 @@ nucleotide_vi <- variable_importance(nucleotide_explainer, n_sample = -1)
 plot(nucleotide_vi)
 ```
 
-Variable importance of the nucleotidefrequency downsampled based model.
+Variable importance for the nucleotidefrequency downsampled based model.
 
 ```{r nucleotide downsampled variable importance plots}
 # Caret
@@ -715,7 +724,9 @@ nucleotide_downsampled_vi <- variable_importance(nucleotide_downsampled_explaine
 plot(nucleotide_downsampled_vi)
 ```
 
-Variable importance of the nucleotidefrequency and DNAse-seq data based model.
+#### Nucleotide_DNAse model
+
+Variable importance for the nucleotidefrequency and DNAse-seq data based model.
 
 ```{r nucleotide dnase variable importance plots}
 # Caret
@@ -728,7 +739,7 @@ nucleotide_dnase_vi <- variable_importance(nucleotide_dnase_explainer, n_sample 
 plot(nucleotide_dnase_vi)
 ```
 
-Variable importance of the nucleotidefrequency and DNAse-seq data downsampled based model.
+Variable importance for the nucleotidefrequency and DNAse-seq data downsampled based model.
 
 ```{r nucleotide dnase downsampled variable importance plots}
 # Caret

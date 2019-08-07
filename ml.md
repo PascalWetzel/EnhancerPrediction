@@ -6,6 +6,8 @@ output:
   html_document: 
     keep_md: yes
     code_folding: hide
+    toc: true
+    highlight: haddock
 ---
 
 
@@ -51,12 +53,8 @@ h3k4me1_h <- read.csv("results/hesc/H3K4me1_hesc.txt", sep = "\t")
 polr2a_h <- read.csv("results/hesc/POLR2A_hesc.txt", sep = "\t")
 rnaseq_h <- read.csv("results/hesc/RNA-seq_hesc.txt", sep = "\t")
 totalrnaseq_h <- read.csv("results/hesc/total-RNA-seq_hesc.txt", sep = "\t")
-```
 
-Set the random number seed for reproducibility
-
-
-```r
+# Set the random number seed for reproducibility
 set.seed(3031)
 ```
 
@@ -162,8 +160,8 @@ system.time(full_model <- gradientboosting(full_training))
 ```
 
 ```
-##        user      system     elapsed 
-## 1942150.988    7044.065   20138.940
+##     user   system  elapsed 
+## 3710.967    4.281 3714.569
 ```
 
 ```r
@@ -171,8 +169,8 @@ system.time(full_downsampled_model <- gradientboosting(full_downsampled_training
 ```
 
 ```
-##       user     system    elapsed 
-## 314607.909    992.842   3029.989
+##     user   system  elapsed 
+## 2024.785    2.729 2027.592
 ```
 
 The best parameters by cross-validation accuracy.
@@ -183,10 +181,8 @@ full_model$bestTune
 ```
 
 ```
-##    nrounds max_depth  eta gamma colsample_bytree min_child_weight
-## 12     500         6 0.05     0                1                1
-##    subsample
-## 12         1
+##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
+## 4     500         6 0.05     0                1                1         1
 ```
 
 ```r
@@ -194,10 +190,8 @@ full_downsampled_model$bestTune
 ```
 
 ```
-##    nrounds max_depth  eta gamma colsample_bytree min_child_weight
-## 12     500         6 0.05     0                1                1
-##    subsample
-## 12         1
+##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
+## 4     500         6 0.05     0                1                1         1
 ```
 
 Get the results from parameter tuning and write them to a file.
@@ -324,8 +318,8 @@ system.time(nucleotide_model <- gradientboosting(nucleotide_training))
 ```
 
 ```
-##       user     system    elapsed 
-## 107698.598    403.316    992.565
+##     user   system  elapsed 
+## 2989.135    4.052 2993.303
 ```
 
 ```r
@@ -333,8 +327,8 @@ system.time(nucleotide_downsampled_model <- gradientboosting(nucleotide_downsamp
 ```
 
 ```
-##       user     system    elapsed 
-## 121694.821    332.001   1107.436
+##     user   system  elapsed 
+## 1679.906    2.584 1682.555
 ```
 
 The best parameters by cross-validation accuracy.
@@ -345,10 +339,8 @@ nucleotide_model$bestTune
 ```
 
 ```
-##    nrounds max_depth  eta gamma colsample_bytree min_child_weight
-## 12     500         6 0.05     0                1                1
-##    subsample
-## 12         1
+##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
+## 2     500         4 0.05     0                1                1         1
 ```
 
 ```r
@@ -357,7 +349,7 @@ nucleotide_downsampled_model$bestTune
 
 ```
 ##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
-## 3     500         4 0.05     0                1                1       0.5
+## 6     500         8 0.05     0                1                1         1
 ```
 
 Get the results from parameter tuning and write them to a file.
@@ -414,25 +406,25 @@ nucleotide_varimp
 ## 
 ##     Overall
 ## AT   100.00
-## TCA   85.75
-## TTC   77.01
-## TGA   71.76
-## GAA   69.27
-## TCC   68.27
-## GGA   60.29
-## GAT   53.72
-## AAC   52.79
-## ATC   51.41
-## GT    45.70
-## AC    44.20
-## GCC   41.47
-## GTT   39.48
-## AAA   34.22
-## TTT   33.05
-## GTG   32.70
-## TG    31.35
-## TA    30.87
-## GGC   30.42
+## TCA   73.92
+## GAA   69.23
+## TTC   66.47
+## TCC   61.14
+## GGA   58.80
+## TGA   58.33
+## GAT   46.90
+## ATC   45.07
+## AAC   43.04
+## GT    34.42
+## GCC   33.25
+## GTT   31.91
+## AC    29.58
+## TTT   26.86
+## TG    25.81
+## AAA   24.58
+## GGC   24.14
+## CCC   22.84
+## TA    22.07
 ```
 
 ```r
@@ -447,25 +439,25 @@ nucleotide_downsampled_varimp
 ## 
 ##     Overall
 ## AT   100.00
-## TCA   95.40
-## TTC   91.44
-## GAA   87.82
-## TGA   73.17
-## TCC   62.07
-## GGA   60.92
-## AC    58.46
-## GT    56.36
-## GAT   49.99
-## ATC   49.93
-## AAC   48.07
-## GCC   41.62
-## GTT   39.57
-## CCC   38.75
-## GGG   36.20
-## TG    36.12
-## GTG   34.83
-## TTT   34.44
-## AAA   34.17
+## GAA   83.68
+## TTC   80.98
+## TCA   80.89
+## TCC   65.46
+## TGA   63.96
+## GGA   61.18
+## AAC   52.81
+## GTT   50.83
+## GAT   50.46
+## ATC   49.37
+## TG    49.03
+## AC    46.48
+## GT    44.81
+## AAA   40.62
+## TTT   39.20
+## GTG   37.60
+## CCC   36.57
+## GGG   36.43
+## GCC   34.89
 ```
 
 ### Nucleotidefrequency and DNAse-seq based model
@@ -502,8 +494,8 @@ system.time(nucleotide_dnase_model <- gradientboosting(nucleotide_dnase_training
 ```
 
 ```
-##       user     system    elapsed 
-## 122874.528    352.529   1122.346
+##     user   system  elapsed 
+## 3008.917    3.788 3012.820
 ```
 
 ```r
@@ -511,8 +503,8 @@ system.time(nucleotide_dnase_downsampled_model <- gradientboosting(nucleotide_dn
 ```
 
 ```
-##      user    system   elapsed 
-## 84229.580   168.079   772.025
+##     user   system  elapsed 
+## 1643.120    2.574 1645.759
 ```
 
 The best parameters by cross-validation accuracy.
@@ -524,7 +516,7 @@ nucleotide_dnase_model$bestTune
 
 ```
 ##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
-## 3     500         4 0.05     0                1                1       0.5
+## 3     200         6 0.05     0                1                1         1
 ```
 
 ```r
@@ -533,7 +525,7 @@ nucleotide_dnase_downsampled_model$bestTune
 
 ```
 ##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
-## 6     500         4 0.05     0                1                1         1
+## 5     200         8 0.05     0                1                1         1
 ```
 
 Get the results from parameter tuning and write them to a file.
@@ -592,25 +584,25 @@ nucleotide_dnase_varimp
 ## 
 ##                Overall
 ## dnase$signals 100.0000
-## CG             11.3786
-## GG              3.5291
-## CC              3.1487
-## TCC             1.9923
-## GGA             1.8636
-## GC              1.4454
-## TCA             1.4434
-## TTT             1.4095
-## GCC             1.3781
-## GGC             1.3231
-## TGA             1.2652
-## CA              1.2244
-## AAC             1.1125
-## GTT             1.0592
-## GTG             1.0518
-## AAA             1.0441
-## ATC             1.0356
-## CAC             0.9477
-## TG              0.9456
+## CG             11.6578
+## GG              3.5424
+## CC              2.8471
+## TCC             1.8837
+## GC              1.4644
+## GCC             1.4580
+## GGA             1.3329
+## TCA             1.2137
+## TGA             0.9982
+## GTG             0.8380
+## TG              0.8179
+## GTT             0.8157
+## TT              0.8118
+## TAA             0.8104
+## CA              0.8021
+## TTT             0.7949
+## AAC             0.7861
+## CGC             0.7695
+## CAC             0.6836
 ```
 
 ```r
@@ -625,25 +617,25 @@ nucleotide_dnase_downsampled_varimp
 ## 
 ##                Overall
 ## dnase$signals 100.0000
-## CG              7.1137
-## GG              3.5749
-## CC              2.3287
-## TCC             1.9851
-## GGA             1.9610
-## GC              1.8085
-## GCC             1.3335
-## TCA             1.0522
-## TTT             1.0126
-## GCG             0.9965
-## TAA             0.8519
-## GTT             0.7734
-## AAA             0.7177
-## GGC             0.7007
-## CA              0.6842
-## CCG             0.6803
-## AAC             0.6661
-## CAC             0.6344
-## TG              0.5974
+## CG              7.7551
+## GG              3.8094
+## CC              2.7852
+## TCC             2.0237
+## GCC             1.9811
+## GC              1.9097
+## GGA             1.7622
+## TAA             1.5140
+## TGA             1.4252
+## CCG             1.3932
+## TCA             1.2009
+## CAC             1.0364
+## TG              1.0204
+## GTT             1.0051
+## TT              0.9905
+## AAC             0.9892
+## GTG             0.9811
+## CA              0.9678
+## ATC             0.9601
 ```
 
 ### Nucleotidefrequency and RNA-seq based model
@@ -681,7 +673,7 @@ system.time(nucleotide_rnaseq_model <- gradientboosting(nucleotide_rnaseq_traini
 
 ```
 ##     user   system  elapsed 
-## 3304.828   11.386 3315.268
+## 3059.293    4.456 3063.870
 ```
 
 ```r
@@ -690,7 +682,7 @@ system.time(nucleotide_rnaseq_downsampled_model <- gradientboosting(nucleotide_r
 
 ```
 ##     user   system  elapsed 
-## 1822.501    4.739 1827.392
+## 1693.035    2.571 1695.670
 ```
 
 The best parameters by cross-validation accuracy.
@@ -701,8 +693,8 @@ nucleotide_rnaseq_model$bestTune
 ```
 
 ```
-##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
-## 2     500         4 0.05     0                1                1         1
+##   nrounds max_depth eta gamma colsample_bytree min_child_weight subsample
+## 8     500         4 0.1     0                1                1         1
 ```
 
 ```r
@@ -770,25 +762,25 @@ nucleotide_rnaseq_varimp
 ## 
 ##                    Overall
 ## AT                  100.00
-## TTC                  80.81
-## TCA                  77.00
-## GAA                  74.80
-## TCC                  65.61
-## TGA                  61.31
-## GGA                  54.50
-## GAT                  53.40
-## ATC                  50.46
-## AAC                  45.76
-## GT                   45.35
-## AC                   37.98
-## GCC                  32.47
-## GGC                  29.98
-## rnaseq$plussignal    29.56
-## rnaseq$minussignal   28.13
-## TA                   26.66
-## TTT                  26.61
-## GTT                  26.23
-## AAA                  24.18
+## TTC                  74.64
+## TCA                  70.56
+## GAA                  68.84
+## TCC                  61.62
+## TGA                  58.05
+## GGA                  53.62
+## GAT                  47.92
+## rnaseq$plussignal    46.14
+## ATC                  42.33
+## GT                   40.06
+## GCC                  36.62
+## AC                   35.86
+## rnaseq$minussignal   34.66
+## AAC                  34.45
+## TTT                  29.90
+## GTT                  29.73
+## TG                   27.43
+## TA                   27.11
+## TAC                  27.06
 ```
 
 ```r
@@ -801,27 +793,27 @@ nucleotide_rnaseq_downsampled_varimp
 ## 
 ##   only 20 most important variables shown (out of 87)
 ## 
-##                   Overall
-## AT                 100.00
-## TTC                 86.38
-## GAA                 78.41
-## TCA                 71.53
-## TCC                 64.04
-## TGA                 61.06
-## GGA                 55.17
-## GT                  52.37
-## ATC                 51.96
-## GAT                 50.90
-## AAC                 48.67
-## AAA                 45.46
-## AC                  44.74
-## GCC                 40.36
-## rnaseq$plussignal   39.22
-## TTT                 37.32
-## TA                  36.80
-## TG                  36.70
-## GTT                 35.41
-## GGC                 35.08
+##                    Overall
+## AT                  100.00
+## TTC                  77.42
+## TCA                  71.15
+## GAA                  68.81
+## TCC                  62.63
+## TGA                  57.61
+## GGA                  51.82
+## GAT                  51.39
+## rnaseq$plussignal    45.84
+## AAC                  44.41
+## GT                   44.26
+## ATC                  43.64
+## GCC                  43.09
+## AC                   41.64
+## rnaseq$minussignal   36.74
+## GTT                  35.54
+## TTT                  34.87
+## AAA                  33.35
+## GGC                  30.69
+## CAC                  30.46
 ```
 
 ### Nucleotidefrequency and totalRNA-seq based model
@@ -859,7 +851,7 @@ system.time(nucleotide_totalrnaseq_model <- gradientboosting(nucleotide_totalrna
 
 ```
 ##     user   system  elapsed 
-## 3403.775   17.207 3421.349
+## 3122.539    4.144 3126.800
 ```
 
 ```r
@@ -868,7 +860,7 @@ system.time(nucleotide_totalrnaseq_downsampled_model <- gradientboosting(nucleot
 
 ```
 ##     user   system  elapsed 
-## 1725.013    5.257 1730.447
+## 1716.957    2.572 1719.594
 ```
 
 The best parameters by cross-validation accuracy.
@@ -880,7 +872,7 @@ nucleotide_totalrnaseq_model$bestTune
 
 ```
 ##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
-## 4     500         6 0.05     0                1                1         1
+## 2     500         4 0.05     0                1                1         1
 ```
 
 ```r
@@ -948,25 +940,25 @@ nucleotide_totalrnaseq_varimp
 ## 
 ##                         Overall
 ## AT                       100.00
-## TCA                       87.23
-## totalrnaseq$plussignal    86.18
-## totalrnaseq$minussignal   80.63
-## GAA                       79.12
-## TTC                       77.45
-## TGA                       72.58
-## TCC                       64.79
-## GGA                       62.40
-## GAT                       52.72
-## ATC                       51.17
-## AAC                       50.99
-## AC                        43.84
-## GTT                       43.64
-## GCC                       38.25
-## GT                        38.22
-## TTT                       36.90
-## GGC                       33.90
-## CCC                       33.52
-## TG                        32.64
+## TTC                       79.84
+## TCA                       79.16
+## GAA                       71.50
+## TGA                       62.91
+## TCC                       62.62
+## totalrnaseq$plussignal    59.47
+## GGA                       54.65
+## totalrnaseq$minussignal   50.03
+## ATC                       49.39
+## GAT                       48.61
+## AAC                       42.08
+## GT                        40.57
+## AC                        35.11
+## GCC                       34.00
+## TTT                       27.84
+## GTT                       25.43
+## GTA                       23.90
+## TG                        23.16
+## GGC                       22.93
 ```
 
 ```r
@@ -981,25 +973,25 @@ nucleotide_totalrnaseq_downsampled_varimp
 ## 
 ##                         Overall
 ## AT                       100.00
-## TTC                       78.74
-## GAA                       76.40
-## TCA                       76.12
-## TCC                       61.38
-## totalrnaseq$plussignal    59.49
-## totalrnaseq$minussignal   57.54
-## TGA                       56.08
-## GAT                       43.88
-## GGA                       42.94
-## ATC                       42.75
-## AAC                       39.61
-## GT                        35.90
-## AC                        35.51
-## GCC                       35.39
-## GTT                       31.14
-## GGC                       28.44
-## TG                        27.80
-## TTT                       27.43
-## TAC                       27.35
+## TTC                       93.44
+## GAA                       76.50
+## TCA                       66.62
+## TGA                       66.07
+## totalrnaseq$plussignal    64.58
+## GGA                       59.31
+## totalrnaseq$minussignal   55.35
+## TCC                       55.32
+## GT                        49.82
+## GAT                       48.12
+## AAC                       44.92
+## ATC                       43.10
+## AC                        41.78
+## GCC                       37.94
+## TTT                       33.83
+## TG                        33.76
+## GGC                       29.95
+## GTA                       27.11
+## GTT                       26.68
 ```
 
 ### DNAse-seq based model
@@ -1023,7 +1015,7 @@ system.time(dnase_model <- gradientboosting(dnase_training))
 
 ```
 ##    user  system elapsed 
-## 179.612   0.636 180.262
+## 179.460   0.683 180.150
 ```
 
 ```r
@@ -1032,7 +1024,7 @@ system.time(dnase_downsampled_model <- gradientboosting(dnase_downsampled_traini
 
 ```
 ##    user  system elapsed 
-## 105.286   0.489 105.783
+## 105.003   0.549 105.556
 ```
 
 The best parameters by cross-validation accuracy.
@@ -1043,8 +1035,8 @@ dnase_model$bestTune
 ```
 
 ```
-##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
-## 1     200         4 0.05     0                1                1         1
+##   nrounds max_depth eta gamma colsample_bytree min_child_weight subsample
+## 7     200         4 0.1     0                1                1         1
 ```
 
 ```r
@@ -1052,8 +1044,8 @@ dnase_downsampled_model$bestTune
 ```
 
 ```
-##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
-## 1     200         4 0.05     0                1                1         1
+##   nrounds max_depth eta gamma colsample_bytree min_child_weight subsample
+## 7     200         4 0.1     0                1                1         1
 ```
 
 Get the results from parameter tuning and write them to a file.
@@ -1097,7 +1089,9 @@ dnase_downsampled_hESC_results_confmatrix <- confusionMatrix(data = dnase_downsa
 
 ## Analysis
 
-### Accuracy/Sensitivity/Specificity plots
+### Accuracy/Sensitivity/Specificity plots {.tabset .tabset-fade .tabset-pills}
+
+#### Test set
 
 The accuracy, sensitivity and specificity of the models on the test set.
 
@@ -1126,10 +1120,12 @@ test_result_matrix <- matrix(c(full_test_results_confmatrix$overall["Accuracy"],
                                         c("full","full_down","nucleotide","nucleotide_down", "nucleotide_dnase", "nucleotide_dnase_down")))
 
 barplot(test_result_matrix, beside = TRUE, legend.text = TRUE, ylim = c(0,1), main = "Results from test set",
-        xlab = "Experiment", ylab = "Values", cex.names = 1, args.legend = list(x = "topright", inset = c(0,-0.15)))
+        xlab = "Experiment", ylab = "Values", cex.names = 1, args.legend = list(x = "topright", inset = c(0,-0.1)))
 ```
 
 ![](ml_files/figure-html/results test set plot-1.png)<!-- -->
+
+#### hESC set
 
 The accuracy, sensitivity and specificity of the models on the hESC set.
 
@@ -1159,10 +1155,12 @@ hESC_result_matrix <- matrix(c(full_hESC_results_confmatrix$overall["Accuracy"],
                                                "nucleotide_dnase", "nucleotide_dnase_down")))
 
 barplot(hESC_result_matrix, beside = TRUE, legend.text = TRUE, ylim = c(0,1), main = "Reults from hESC set",
-        xlab = "Experiment", ylab = "Values", cex.names = 1, args.legend = list(x = "topright", inset = c(0,-0.15)))
+        xlab = "Experiment", ylab = "Values", cex.names = 1, args.legend = list(x = "topright", inset = c(0,-0.1)))
 ```
 
 ![](ml_files/figure-html/results hESC set plot-1.png)<!-- -->
+
+#### Datatype ranking
 
 Sorted order of the accuracy of the different models (only downsampled models)
 
@@ -1180,7 +1178,9 @@ barplot(sort(accuracy_results, decreasing = TRUE), ylim = c(0,1), main = "Accura
 
 ![](ml_files/figure-html/accuracy results-1.png)<!-- -->
 
-### Variable importance plots (caret::varImp and DALEX::variable_importance)
+### Variable importance plots (caret::varImp and DALEX::variable_importance) {.tabset .tabset-fade .tabset-pills}
+
+#### Full model
 
 Variable importance for the full data model.
 
@@ -1197,14 +1197,6 @@ plot(full_varimp, top = 10, main = "Variable importance full data (caret)")
 full_explainer <- explain(full_model, data = subset(full_training, select = -c(1,2,3,Annotation)),
                           y = as.numeric(full_training$Annotation), label = "Variable importance full data (DALEX)")
 full_vi <- variable_importance(full_explainer, n_sample = -1)
-```
-
-```
-## Warning: Please note that 'variable_importance()' is now deprecated, it is better to use 'ingredients::feature_importance()' instead.
-## Find examples and detailed introduction at: https://pbiecek.github.io/PM_VEE/featureImportance.html
-```
-
-```r
 plot(full_vi)
 ```
 
@@ -1231,7 +1223,9 @@ plot(full_downsampled_vi)
 
 ![](ml_files/figure-html/full downsampled variable importance plots-2.png)<!-- -->
 
-Variable importance of the nucleotidefrequency based model.
+#### Nucleotidefreq model
+
+Variable importance for the nucleotidefrequency based model.
 
 
 ```r
@@ -1251,7 +1245,7 @@ plot(nucleotide_vi)
 
 ![](ml_files/figure-html/nucleotide variable importance plots-2.png)<!-- -->
 
-Variable importance of the nucleotidefrequency downsampled based model.
+Variable importance for the nucleotidefrequency downsampled based model.
 
 
 ```r
@@ -1273,7 +1267,9 @@ plot(nucleotide_downsampled_vi)
 
 ![](ml_files/figure-html/nucleotide downsampled variable importance plots-2.png)<!-- -->
 
-Variable importance of the nucleotidefrequency and DNAse-seq data based model.
+#### Nucleotide_DNAse model
+
+Variable importance for the nucleotidefrequency and DNAse-seq data based model.
 
 
 ```r
@@ -1294,7 +1290,7 @@ plot(nucleotide_dnase_vi)
 
 ![](ml_files/figure-html/nucleotide dnase variable importance plots-2.png)<!-- -->
 
-Variable importance of the nucleotidefrequency and DNAse-seq data downsampled based model.
+Variable importance for the nucleotidefrequency and DNAse-seq data downsampled based model.
 
 
 ```r

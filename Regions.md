@@ -6,6 +6,8 @@ output:
   html_document: 
     keep_md: yes
     code_folding: hide
+    toc: true
+    highlight: haddock
 ---
 
 
@@ -51,7 +53,7 @@ allpeaks_gm12878 <- readNarrowPeak("files/gm12878/all_peaks_gm12878.regionPeak")
 regionsize <- 500
 ```
 
-## Positive regions
+## Positive regions {.tabset .tabset-fade .tabset-pills}
 
 The function to build the set of putative enhancer regions.
 
@@ -80,6 +82,7 @@ enhancer_regions <- function(narrowpeaks, allpeaks, interactions, regionsize){
 }
 ```
 
+### HiC data
 
 Load the results of the HiC data (https://www.cs.huji.ac.il/~tommy/PSYCHIC/) and Call the function to get the putative enhancer regions based on the HiC data (just for testing).
 
@@ -92,6 +95,8 @@ HiC_interactions_gm12878 <- import.bed("files/gm12878/HiC_enhancer_GM12878.bed")
 HiC_results_hesc <- enhancer_regions(narrowpeaks_hesc, allpeaks_hesc, HiC_interactions_hesc, regionsize)
 HiC_results_gm12878 <- enhancer_regions(narrowpeaks_gm12878, allpeaks_gm12878, HiC_interactions_gm12878, regionsize)
 ```
+
+### PCHiC data
 
 Use the data from the promoter cature HiC (PCHiC): HumanESC (https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5407860/) and GM12878 (http://promoter.bx.psu.edu/hi-c/chic.php).
 
@@ -111,6 +116,8 @@ PCHiC_interactions_gm12878 <- GRanges(seqnames = PCHiC_gm12878$chr,
 PCHiC_results_hesc <- enhancer_regions(narrowpeaks_hesc, allpeaks_hesc, PCHiC_interactions_hesc, regionsize)
 PCHiC_results_gm12878 <- enhancer_regions(narrowpeaks_gm12878, allpeaks_gm12878, PCHiC_interactions_gm12878, regionsize)
 ```
+
+### Combined data
 
 Combine the promoter capture Hi-C data witht the other HiC data and call the function to get the putative enhancer regions based on the HiC data and the PCHiC data (just for testing).
 
@@ -191,11 +198,13 @@ idr_negative_regions_hesc <- negative_regions(narrowpeaks_hesc, regionsize, blac
 idr_negative_regions_gm12878 <- negative_regions(narrowpeaks_gm12878, regionsize, blacklist, genome)
 ```
 
-## Annotation
+## Annotation {.tabset .tabset-fade .tabset-pills}
 
 The annotations for the negative and positive region set. The positive region set should not have any promoter regions. The negative region set should have a mix of intron, exon and intergenic regions.
 
-### The annotation for the negative region sets
+### Negative region sets
+
+The annotation for the self filtered GM12878 negative region set.
 
 
 ```r
@@ -214,6 +223,9 @@ negative_annotation_results_gm12878 # Just for testing
 ##       0    2764   13114   29407   34734 1418163
 ```
 
+The annotation for the idr based hESC negative region set.
+
+
 ```r
 idr_negative_annotation_results_hesc <- annotateWithGeneParts(idr_negative_regions_hesc, annotations)
 idr_negative_annotation_results_hesc
@@ -229,6 +241,9 @@ idr_negative_annotation_results_hesc
 ##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
 ##       0     607    3482   21239   21969  852305
 ```
+
+The annotation for the idr based GM12878 negative region set.
+
 
 ```r
 idr_negative_annotation_results_gm12878 <- annotateWithGeneParts(idr_negative_regions_gm12878, annotations)
@@ -246,7 +261,9 @@ idr_negative_annotation_results_gm12878
 ##       0    2080   11594   26919   32172  880491
 ```
 
-### The annotation for the positive region sets
+### Positive region sets
+
+The annotation for the positive hESC region set.
 
 
 ```r
@@ -264,6 +281,9 @@ positive_annotation_result_hesc
 ##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
 ##    1005    6078   14627   25331   29960  275803
 ```
+
+The annotation for the positive GM12878 region set.
+
 
 ```r
 positive_annotation_result_gm12878 <- annotateWithGeneParts(PCHiC_results_gm12878, annotations)

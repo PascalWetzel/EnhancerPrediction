@@ -6,6 +6,8 @@ output:
   html_document: 
     keep_md: yes
     code_folding: hide
+    toc: true
+    highlight: haddock
 ---
 
 
@@ -85,7 +87,7 @@ write.table(nucleotidefreq_gm12878, file = "results/gm12878/nucleotidefreq_gm128
             row.names = FALSE, col.names = TRUE)
 ```
 
-## Signal from bam or bigWig files
+## Signal from bam or bigWig files {.tabset .tabset-fade .tabset-pills}
 
 The function to get the signal from bam or bigwig files (details see function).
 

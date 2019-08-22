@@ -178,7 +178,7 @@ full_results <- full_analysis[[7]]
 full_downsampled_results <- full_analysis[[8]]
 full_test_results_confmatrix <- full_analysis[[9]]
 full_downsampled_test_results_confmatrix <- full_analysis[[10]]
-full_hESC_results_confmatrix <- full_analysis[11]
+full_hESC_results_confmatrix <- full_analysis[[11]]
 full_downsampled_hESC_results_confmatrix <- full_analysis[[12]]
 
 # Best parameters by cross-validation accuracy
@@ -218,7 +218,7 @@ nucleotide_results <- nucleotide_analysis[[7]]
 nucleotide_downsampled_results <- nucleotide_analysis[[8]]
 nucleotide_test_results_confmatrix <- nucleotide_analysis[[9]]
 nucleotide_downsampled_test_results_confmatrix <- nucleotide_analysis[[10]]
-nucleotide_hESC_results_confmatrix <- nucleotide_analysis[11]
+nucleotide_hESC_results_confmatrix <- nucleotide_analysis[[11]]
 nucleotide_downsampled_hESC_results_confmatrix <- nucleotide_analysis[[12]]
 
 # Best parameters by cross-validation accuracy
@@ -268,7 +268,7 @@ nucleotide_dnase_results <- nucleotide_dnase_analysis[[7]]
 nucleotide_dnase_downsampled_results <- nucleotide_dnase_analysis[[8]]
 nucleotide_dnase_test_results_confmatrix <- nucleotide_dnase_analysis[[9]]
 nucleotide_dnase_downsampled_test_results_confmatrix <- nucleotide_dnase_analysis[[10]]
-nucleotide_dnase_hESC_results_confmatrix <- nucleotide_dnase_analysis[11]
+nucleotide_dnase_hESC_results_confmatrix <- nucleotide_dnase_analysis[[11]]
 nucleotide_dnase_downsampled_hESC_results_confmatrix <- nucleotide_dnase_analysis[[12]]
 
 # Best parameters by cross-validation accuracy
@@ -318,7 +318,7 @@ nucleotide_rnaseq_results <- nucleotide_rnaseq_analysis[[7]]
 nucleotide_rnaseq_downsampled_results <- nucleotide_rnaseq_analysis[[8]]
 nucleotide_rnaseq_test_results_confmatrix <- nucleotide_rnaseq_analysis[[9]]
 nucleotide_rnaseq_downsampled_test_results_confmatrix <- nucleotide_rnaseq_analysis[[10]]
-nucleotide_rnaseq_hESC_results_confmatrix <- nucleotide_rnaseq_analysis[11]
+nucleotide_rnaseq_hESC_results_confmatrix <- nucleotide_rnaseq_analysis[[11]]
 nucleotide_rnaseq_downsampled_hESC_results_confmatrix <- nucleotide_rnaseq_analysis[[12]]
 
 # Best parameters by cross-validation accuracy
@@ -368,7 +368,7 @@ nucleotide_totalrnaseq_results <- nucleotide_totalrnaseq_analysis[[7]]
 nucleotide_totalrnaseq_downsampled_results <- nucleotide_totalrnaseq_analysis[[8]]
 nucleotide_totalrnaseq_test_results_confmatrix <- nucleotide_totalrnaseq_analysis[[9]]
 nucleotide_totalrnaseq_downsampled_test_results_confmatrix <- nucleotide_totalrnaseq_analysis[[10]]
-nucleotide_totalrnaseq_hESC_results_confmatrix <- nucleotide_totalrnaseq_analysis[11]
+nucleotide_totalrnaseq_hESC_results_confmatrix <- nucleotide_totalrnaseq_analysis[[11]]
 nucleotide_totalrnaseq_downsampled_hESC_results_confmatrix <- nucleotide_totalrnaseq_analysis[[12]]
 
 # Best parameters by cross-validation accuracy
@@ -410,7 +410,7 @@ dnase_results <- dnase_analysis[[7]]
 dnase_downsampled_results <- dnase_analysis[[8]]
 dnase_test_results_confmatrix <- dnase_analysis[[9]]
 dnase_downsampled_test_results_confmatrix <- dnase_analysis[[10]]
-dnase_hESC_results_confmatrix <- dnase_analysis[11]
+dnase_hESC_results_confmatrix <- dnase_analysis[[11]]
 dnase_downsampled_hESC_results_confmatrix <- dnase_analysis[[12]]
 
 # Best parameters by cross-validation accuracy

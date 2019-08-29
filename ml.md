@@ -1,7 +1,7 @@
 ---
 title: "Gradient boosting models"
 author: "Pascal Wetzel"
-date: "21 August, 2019"
+date: "28 August, 2019"
 output: 
   html_document: 
     keep_md: yes
@@ -987,6 +987,801 @@ plot(nucleotide_totalrnaseq_downsampled_DALEX)
 
 ![](ml_files/figure-html/nucleotide totalrna variable importance-4.png)<!-- -->
 
+### Nucleotidefrequency and H3K27ac based model
+
+A model based on the nucleotidefrequency and H3K27ac data.
+
+
+```r
+# Build the dataframe with nucleotidefreq and H3K27ac data
+nucleotide_h3k27ac_df <- cbind(nucleotidefreq, h3k27ac$signals)
+nucleotide_h3k27ac_df$Annotation <- factor(nucleotide_h3k27ac_df$Annotation)
+
+# hesc dataframe
+nucleotide_h3k27ac_df_h <- cbind(nucleotidefreq_h, h3k27ac_h$signals)
+nucleotide_h3k27ac_df_h$Annotation <- factor(nucleotide_h3k27ac_df_h$Annotation)
+colnames(nucleotide_h3k27ac_df_h) <- colnames(nucleotide_h3k27ac_df) # Gm12878 and hESC dataframe must have the same colnames
+
+# Call the model_analysis function to get all the results
+nucleotide_h3k27ac_analysis <- model_analysis(nucleotide_h3k27ac_df, nucleotide_h3k27ac_df_h, "nucleotide_h3k27ac")
+nucleotide_h3k27ac_model <- nucleotide_h3k27ac_analysis[[1]]
+nucleotide_h3k27ac_downsampled_model <- nucleotide_h3k27ac_analysis[[2]]
+nucleotide_h3k27ac_training <- nucleotide_h3k27ac_analysis[[3]]
+nucleotide_h3k27ac_downsampled_training <- nucleotide_h3k27ac_analysis[[4]]
+nucleotide_h3k27ac_bestTune <- nucleotide_h3k27ac_analysis[[5]]
+nucleotide_h3k27ac_downsampled_bestTune <- nucleotide_h3k27ac_analysis[[6]]
+nucleotide_h3k27ac_results <- nucleotide_h3k27ac_analysis[[7]]
+nucleotide_h3k27ac_downsampled_results <- nucleotide_h3k27ac_analysis[[8]]
+nucleotide_h3k27ac_test_results_confmatrix <- nucleotide_h3k27ac_analysis[[9]]
+nucleotide_h3k27ac_downsampled_test_results_confmatrix <- nucleotide_h3k27ac_analysis[[10]]
+nucleotide_h3k27ac_hESC_results_confmatrix <- nucleotide_h3k27ac_analysis[[11]]
+nucleotide_h3k27ac_downsampled_hESC_results_confmatrix <- nucleotide_h3k27ac_analysis[[12]]
+```
+
+The best parameters by cross-validation accuracy.
+
+
+```r
+# Best parameters by cross-validation accuracy
+nucleotide_h3k27ac_bestTune
+```
+
+```
+##   nrounds max_depth eta gamma colsample_bytree min_child_weight subsample
+## 8     500         4 0.1     0                1                1         1
+```
+
+```r
+nucleotide_h3k27ac_downsampled_bestTune
+```
+
+```
+##   nrounds max_depth eta gamma colsample_bytree min_child_weight subsample
+## 7     200         4 0.1     0                1                1         1
+```
+
+The results from parameter tuning.
+
+
+```r
+# All results from parameter tuning
+nucleotide_h3k27ac_results
+```
+
+```
+##     eta max_depth gamma colsample_bytree min_child_weight subsample
+## 1  0.05         4     0                1                1         1
+## 7  0.10         4     0                1                1         1
+## 3  0.05         6     0                1                1         1
+## 9  0.10         6     0                1                1         1
+## 5  0.05         8     0                1                1         1
+## 11 0.10         8     0                1                1         1
+## 2  0.05         4     0                1                1         1
+## 8  0.10         4     0                1                1         1
+## 4  0.05         6     0                1                1         1
+## 10 0.10         6     0                1                1         1
+## 6  0.05         8     0                1                1         1
+## 12 0.10         8     0                1                1         1
+##    nrounds  Accuracy     Kappa  AccuracySD     KappaSD
+## 1      200 0.7619466 0.3293735 0.002862481 0.005860415
+## 7      200 0.7670506 0.3653368 0.005424887 0.012783245
+## 3      200 0.7669959 0.3614725 0.003603079 0.008553641
+## 9      200 0.7664992 0.3722840 0.003018570 0.006598988
+## 5      200 0.7671612 0.3656230 0.003166678 0.006802655
+## 11     200 0.7655058 0.3674351 0.003667973 0.008128611
+## 2      500 0.7670782 0.3683176 0.005447906 0.013235748
+## 8      500 0.7682370 0.3823415 0.004888535 0.011002167
+## 4      500 0.7679889 0.3762832 0.002857559 0.006443913
+## 10     500 0.7645401 0.3722389 0.002538854 0.004640603
+## 6      500 0.7676855 0.3720161 0.002910030 0.006976157
+## 12     500 0.7632710 0.3624990 0.002743043 0.006446005
+```
+
+```r
+nucleotide_h3k27ac_downsampled_results
+```
+
+```
+##     eta max_depth gamma colsample_bytree min_child_weight subsample
+## 1  0.05         4     0                1                1         1
+## 7  0.10         4     0                1                1         1
+## 3  0.05         6     0                1                1         1
+## 9  0.10         6     0                1                1         1
+## 5  0.05         8     0                1                1         1
+## 11 0.10         8     0                1                1         1
+## 2  0.05         4     0                1                1         1
+## 8  0.10         4     0                1                1         1
+## 4  0.05         6     0                1                1         1
+## 10 0.10         6     0                1                1         1
+## 6  0.05         8     0                1                1         1
+## 12 0.10         8     0                1                1         1
+##    nrounds  Accuracy     Kappa  AccuracySD     KappaSD
+## 1      200 0.7209622 0.4419228 0.007805163 0.015614663
+## 7      200 0.7262242 0.4524479 0.007113934 0.014231465
+## 3      200 0.7258417 0.4516828 0.006711797 0.013426538
+## 9      200 0.7251720 0.4503429 0.010180469 0.020363857
+## 5      200 0.7239283 0.4478556 0.005096229 0.010195836
+## 11     200 0.7200533 0.4401059 0.007515080 0.015032199
+## 2      500 0.7252197 0.4504380 0.006429464 0.012862416
+## 8      500 0.7237847 0.4475684 0.006419320 0.012842381
+## 4      500 0.7239762 0.4479517 0.006355409 0.012712780
+## 10     500 0.7226845 0.4453683 0.007846413 0.015695067
+## 6      500 0.7224931 0.4449858 0.005907635 0.011817545
+## 12     500 0.7207711 0.4415412 0.004757641 0.009517732
+```
+
+The variable importance for the models based on caret::varImp() and DALEX::variable_importance.
+
+
+```r
+# Call the variable_imp function to get the variable importance
+nucleotide_h3k27ac_varimp <- variable_imp(nucleotide_h3k27ac_model, nucleotide_h3k27ac_downsampled_model,
+                                  nucleotide_h3k27ac_training, nucleotide_h3k27ac_downsampled_training, "nucleotide_h3k27ac")
+nucleotide_h3k27ac_caret <- nucleotide_h3k27ac_varimp[[1]]
+nucleotide_h3k27ac_downsampled_caret <- nucleotide_h3k27ac_varimp[[2]]
+nucleotide_h3k27ac_DALEX <- nucleotide_h3k27ac_varimp[[3]]
+nucleotide_h3k27ac_downsampled_DALEX <- nucleotide_h3k27ac_varimp[[4]]
+
+# Plot the variable importance
+plot(nucleotide_h3k27ac_caret, top = 10, main = "Variable importance nucleotide_h3k27ac data (caret)")
+```
+
+![](ml_files/figure-html/nucleotide h3k27ac variable importance-1.png)<!-- -->
+
+```r
+plot(nucleotide_h3k27ac_DALEX)
+```
+
+![](ml_files/figure-html/nucleotide h3k27ac variable importance-2.png)<!-- -->
+
+```r
+plot(nucleotide_h3k27ac_downsampled_caret, top = 10, main = "Variable importance nucleotide_h3k27ac downsampled data (caret)")
+```
+
+![](ml_files/figure-html/nucleotide h3k27ac variable importance-3.png)<!-- -->
+
+```r
+plot(nucleotide_h3k27ac_downsampled_DALEX)
+```
+
+![](ml_files/figure-html/nucleotide h3k27ac variable importance-4.png)<!-- -->
+
+### Nucleotidefrequency and H3K4me1 based model
+
+A model based on the nucleotidefrequency and H3K4me1 data.
+
+
+```r
+# Build the dataframe with nucleotidefreq and H3K4me1 data
+nucleotide_h3k4me1_df <- cbind(nucleotidefreq, h3k4me1$signals)
+nucleotide_h3k4me1_df$Annotation <- factor(nucleotide_h3k4me1_df$Annotation)
+
+# hesc dataframe
+nucleotide_h3k4me1_df_h <- cbind(nucleotidefreq_h, h3k4me1_h$signals)
+nucleotide_h3k4me1_df_h$Annotation <- factor(nucleotide_h3k4me1_df_h$Annotation)
+colnames(nucleotide_h3k4me1_df_h) <- colnames(nucleotide_h3k4me1_df) # Gm12878 and hESC dataframe must have the same colnames
+
+# Call the model_analysis function to get all the results
+nucleotide_h3k4me1_analysis <- model_analysis(nucleotide_h3k4me1_df, nucleotide_h3k4me1_df_h, "nucleotide_h3k4me1")
+nucleotide_h3k4me1_model <- nucleotide_h3k4me1_analysis[[1]]
+nucleotide_h3k4me1_downsampled_model <- nucleotide_h3k4me1_analysis[[2]]
+nucleotide_h3k4me1_training <- nucleotide_h3k4me1_analysis[[3]]
+nucleotide_h3k4me1_downsampled_training <- nucleotide_h3k4me1_analysis[[4]]
+nucleotide_h3k4me1_bestTune <- nucleotide_h3k4me1_analysis[[5]]
+nucleotide_h3k4me1_downsampled_bestTune <- nucleotide_h3k4me1_analysis[[6]]
+nucleotide_h3k4me1_results <- nucleotide_h3k4me1_analysis[[7]]
+nucleotide_h3k4me1_downsampled_results <- nucleotide_h3k4me1_analysis[[8]]
+nucleotide_h3k4me1_test_results_confmatrix <- nucleotide_h3k4me1_analysis[[9]]
+nucleotide_h3k4me1_downsampled_test_results_confmatrix <- nucleotide_h3k4me1_analysis[[10]]
+nucleotide_h3k4me1_hESC_results_confmatrix <- nucleotide_h3k4me1_analysis[[11]]
+nucleotide_h3k4me1_downsampled_hESC_results_confmatrix <- nucleotide_h3k4me1_analysis[[12]]
+```
+
+The best parameters by cross-validation accuracy.
+
+
+```r
+# Best parameters by cross-validation accuracy
+nucleotide_h3k4me1_bestTune
+```
+
+```
+##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
+## 5     200         8 0.05     0                1                1         1
+```
+
+```r
+nucleotide_h3k4me1_downsampled_bestTune
+```
+
+```
+##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
+## 2     500         4 0.05     0                1                1         1
+```
+
+The results from parameter tuning.
+
+
+```r
+# All results from parameter tuning
+nucleotide_h3k4me1_results
+```
+
+```
+##     eta max_depth gamma colsample_bytree min_child_weight subsample
+## 1  0.05         4     0                1                1         1
+## 7  0.10         4     0                1                1         1
+## 3  0.05         6     0                1                1         1
+## 9  0.10         6     0                1                1         1
+## 5  0.05         8     0                1                1         1
+## 11 0.10         8     0                1                1         1
+## 2  0.05         4     0                1                1         1
+## 8  0.10         4     0                1                1         1
+## 4  0.05         6     0                1                1         1
+## 10 0.10         6     0                1                1         1
+## 6  0.05         8     0                1                1         1
+## 12 0.10         8     0                1                1         1
+##    nrounds  Accuracy     Kappa  AccuracySD     KappaSD
+## 1      200 0.7622778 0.3261077 0.001728522 0.006342608
+## 7      200 0.7670511 0.3651842 0.002452313 0.005871801
+## 3      200 0.7658923 0.3585553 0.002211064 0.006293853
+## 9      200 0.7668026 0.3742157 0.004086869 0.010216318
+## 5      200 0.7682099 0.3677851 0.003274245 0.008191839
+## 11     200 0.7634367 0.3624081 0.005082213 0.015864727
+## 2      500 0.7672165 0.3689291 0.003106711 0.008410027
+## 8      500 0.7671891 0.3787966 0.002784124 0.006456268
+## 4      500 0.7672717 0.3742323 0.002841960 0.007268562
+## 10     500 0.7613673 0.3647886 0.005779036 0.014584831
+## 6      500 0.7667199 0.3706563 0.003899118 0.009610252
+## 12     500 0.7624711 0.3628756 0.003502069 0.009857583
+```
+
+```r
+nucleotide_h3k4me1_downsampled_results
+```
+
+```
+##     eta max_depth gamma colsample_bytree min_child_weight subsample
+## 1  0.05         4     0                1                1         1
+## 7  0.10         4     0                1                1         1
+## 3  0.05         6     0                1                1         1
+## 9  0.10         6     0                1                1         1
+## 5  0.05         8     0                1                1         1
+## 11 0.10         8     0                1                1         1
+## 2  0.05         4     0                1                1         1
+## 8  0.10         4     0                1                1         1
+## 4  0.05         6     0                1                1         1
+## 10 0.10         6     0                1                1         1
+## 6  0.05         8     0                1                1         1
+## 12 0.10         8     0                1                1         1
+##    nrounds  Accuracy     Kappa  AccuracySD    KappaSD
+## 1      200 0.7261757 0.4523519 0.008913244 0.01782793
+## 7      200 0.7259368 0.4518741 0.009456176 0.01891083
+## 3      200 0.7257934 0.4515871 0.008733756 0.01746810
+## 9      200 0.7246447 0.4492895 0.010788389 0.02157724
+## 5      200 0.7281376 0.4562751 0.007625751 0.01525089
+## 11     200 0.7222057 0.4444119 0.005969737 0.01194010
+## 2      500 0.7294766 0.4589532 0.009325532 0.01864990
+## 8      500 0.7246930 0.4493868 0.008121098 0.01624317
+## 4      500 0.7263675 0.4527352 0.007562306 0.01512432
+## 10     500 0.7201965 0.4403928 0.005029854 0.01005983
+## 6      500 0.7232107 0.4464214 0.006127885 0.01225396
+## 12     500 0.7189530 0.4379066 0.005893367 0.01178642
+```
+
+The variable importance for the models based on caret::varImp() and DALEX::variable_importance.
+
+
+```r
+# Call the variable_imp function to get the variable importance
+nucleotide_h3k4me1_varimp <- variable_imp(nucleotide_h3k4me1_model, nucleotide_h3k4me1_downsampled_model,
+                                  nucleotide_h3k4me1_training, nucleotide_h3k4me1_downsampled_training, "nucleotide_h3k4me1")
+nucleotide_h3k4me1_caret <- nucleotide_h3k4me1_varimp[[1]]
+nucleotide_h3k4me1_downsampled_caret <- nucleotide_h3k4me1_varimp[[2]]
+nucleotide_h3k4me1_DALEX <- nucleotide_h3k4me1_varimp[[3]]
+nucleotide_h3k4me1_downsampled_DALEX <- nucleotide_h3k4me1_varimp[[4]]
+
+# Plot the variable importance
+plot(nucleotide_h3k4me1_caret, top = 10, main = "Variable importance nucleotide_h3k4me1 data (caret)")
+```
+
+![](ml_files/figure-html/nucleotide h3k4me1 variable importance-1.png)<!-- -->
+
+```r
+plot(nucleotide_h3k4me1_DALEX)
+```
+
+![](ml_files/figure-html/nucleotide h3k4me1 variable importance-2.png)<!-- -->
+
+```r
+plot(nucleotide_h3k4me1_downsampled_caret, top = 10, main = "Variable importance nucleotide_h3k4me1 downsampled data (caret)")
+```
+
+![](ml_files/figure-html/nucleotide h3k4me1 variable importance-3.png)<!-- -->
+
+```r
+plot(nucleotide_h3k4me1_downsampled_DALEX)
+```
+
+![](ml_files/figure-html/nucleotide h3k4me1 variable importance-4.png)<!-- -->
+
+### Nucleotidefrequency and CAGE based model
+
+A model based on the nucleotidefrequency and CAGE data.
+
+
+```r
+# Build the dataframe with nucleotidefreq and CAGE data
+nucleotide_cage_df <- cbind(nucleotidefreq, cage$plussignal, cage$minussignal)
+nucleotide_cage_df$Annotation <- factor(nucleotide_cage_df$Annotation)
+
+# hesc dataframe
+nucleotide_cage_df_h <- cbind(nucleotidefreq_h, cage_h$plussignal, cage_h$minussignal)
+nucleotide_cage_df_h$Annotation <- factor(nucleotide_cage_df_h$Annotation)
+colnames(nucleotide_cage_df_h) <- colnames(nucleotide_cage_df) # Gm12878 and hESC dataframe must have the same colnames
+
+# Call the model_analysis function to get all the results
+nucleotide_cage_analysis <- model_analysis(nucleotide_cage_df, nucleotide_cage_df_h, "nucleotide_cage")
+nucleotide_cage_model <- nucleotide_cage_analysis[[1]]
+nucleotide_cage_downsampled_model <- nucleotide_cage_analysis[[2]]
+nucleotide_cage_training <- nucleotide_cage_analysis[[3]]
+nucleotide_cage_downsampled_training <- nucleotide_cage_analysis[[4]]
+nucleotide_cage_bestTune <- nucleotide_cage_analysis[[5]]
+nucleotide_cage_downsampled_bestTune <- nucleotide_cage_analysis[[6]]
+nucleotide_cage_results <- nucleotide_cage_analysis[[7]]
+nucleotide_cage_downsampled_results <- nucleotide_cage_analysis[[8]]
+nucleotide_cage_test_results_confmatrix <- nucleotide_cage_analysis[[9]]
+nucleotide_cage_downsampled_test_results_confmatrix <- nucleotide_cage_analysis[[10]]
+nucleotide_cage_hESC_results_confmatrix <- nucleotide_cage_analysis[[11]]
+nucleotide_cage_downsampled_hESC_results_confmatrix <- nucleotide_cage_analysis[[12]]
+```
+
+The best parameters by cross-validation accuracy.
+
+
+```r
+# Best parameters by cross-validation accuracy
+nucleotide_cage_bestTune
+```
+
+```
+##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
+## 4     500         6 0.05     0                1                1         1
+```
+
+```r
+nucleotide_cage_downsampled_bestTune
+```
+
+```
+##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
+## 4     500         6 0.05     0                1                1         1
+```
+
+The results from parameter tuning.
+
+
+```r
+# All results from parameter tuning
+nucleotide_cage_results
+```
+
+```
+##     eta max_depth gamma colsample_bytree min_child_weight subsample
+## 1  0.05         4     0                1                1         1
+## 7  0.10         4     0                1                1         1
+## 3  0.05         6     0                1                1         1
+## 9  0.10         6     0                1                1         1
+## 5  0.05         8     0                1                1         1
+## 11 0.10         8     0                1                1         1
+## 2  0.05         4     0                1                1         1
+## 8  0.10         4     0                1                1         1
+## 4  0.05         6     0                1                1         1
+## 10 0.10         6     0                1                1         1
+## 6  0.05         8     0                1                1         1
+## 12 0.10         8     0                1                1         1
+##    nrounds  Accuracy     Kappa  AccuracySD     KappaSD
+## 1      200 0.7624435 0.3084627 0.002252486 0.005838186
+## 7      200 0.7696724 0.3587297 0.003441864 0.011234609
+## 3      200 0.7712728 0.3591545 0.003286567 0.012616474
+## 9      200 0.7741971 0.3816955 0.002889243 0.005497766
+## 5      200 0.7730383 0.3689058 0.002593232 0.007037798
+## 11     200 0.7739212 0.3821788 0.002905650 0.004728427
+## 2      500 0.7745836 0.3762439 0.002389193 0.009684194
+## 8      500 0.7761837 0.3926130 0.002775857 0.005899346
+## 4      500 0.7769839 0.3921399 0.002583704 0.005851800
+## 10     500 0.7747215 0.3919125 0.002937940 0.008578089
+## 6      500 0.7764322 0.3873584 0.003580623 0.009144448
+## 12     500 0.7746112 0.3887199 0.004950560 0.011525269
+```
+
+```r
+nucleotide_cage_downsampled_results
+```
+
+```
+##     eta max_depth gamma colsample_bytree min_child_weight subsample
+## 1  0.05         4     0                1                1         1
+## 7  0.10         4     0                1                1         1
+## 3  0.05         6     0                1                1         1
+## 9  0.10         6     0                1                1         1
+## 5  0.05         8     0                1                1         1
+## 11 0.10         8     0                1                1         1
+## 2  0.05         4     0                1                1         1
+## 8  0.10         4     0                1                1         1
+## 4  0.05         6     0                1                1         1
+## 10 0.10         6     0                1                1         1
+## 6  0.05         8     0                1                1         1
+## 12 0.10         8     0                1                1         1
+##    nrounds  Accuracy     Kappa  AccuracySD     KappaSD
+## 1      200 0.7225413 0.4450826 0.007319348 0.014637070
+## 7      200 0.7248846 0.4497692 0.006835204 0.013667988
+## 3      200 0.7267030 0.4534062 0.004229193 0.008457287
+## 9      200 0.7275638 0.4551275 0.003492983 0.006984688
+## 5      200 0.7227329 0.4454666 0.006835496 0.013669722
+## 11     200 0.7231150 0.4462302 0.004330798 0.008660294
+## 2      500 0.7284253 0.4568507 0.003954961 0.007906940
+## 8      500 0.7278508 0.4557018 0.005159082 0.010315658
+## 4      500 0.7307690 0.4615384 0.002388372 0.004776324
+## 10     500 0.7275637 0.4551273 0.003040711 0.006081274
+## 6      500 0.7273731 0.4547460 0.004192793 0.008385244
+## 12     500 0.7286165 0.4572334 0.003822170 0.007642851
+```
+
+The variable importance for the models based on caret::varImp() and DALEX::variable_importance.
+
+
+```r
+# Call the variable_imp function to get the variable importance
+nucleotide_cage_varimp <- variable_imp(nucleotide_cage_model, nucleotide_cage_downsampled_model,
+                                        nucleotide_cage_training, nucleotide_cage_downsampled_training, "nucleotide_cage")
+nucleotide_cage_caret <- nucleotide_cage_varimp[[1]]
+nucleotide_cage_downsampled_caret <- nucleotide_cage_varimp[[2]]
+nucleotide_cage_DALEX <- nucleotide_cage_varimp[[3]]
+nucleotide_cage_downsampled_DALEX <- nucleotide_cage_varimp[[4]]
+
+# Plot the variable importance
+plot(nucleotide_cage_caret, top = 10, main = "Variable importance nucleotide_cage data (caret)")
+```
+
+![](ml_files/figure-html/nucleotide cage variable importance-1.png)<!-- -->
+
+```r
+plot(nucleotide_cage_DALEX)
+```
+
+![](ml_files/figure-html/nucleotide cage variable importance-2.png)<!-- -->
+
+```r
+plot(nucleotide_cage_downsampled_caret, top = 10, main = "Variable importance nucleotide_cage downsampled data (caret)")
+```
+
+![](ml_files/figure-html/nucleotide cage variable importance-3.png)<!-- -->
+
+```r
+plot(nucleotide_cage_downsampled_DALEX)
+```
+
+![](ml_files/figure-html/nucleotide cage variable importance-4.png)<!-- -->
+
+### Nucleotidefrequency and GRO-seq based model
+
+A model based on the nucleotidefrequency and GRO-seq data.
+
+
+```r
+# Build the dataframe with nucleotidefreq and GRO-seq data
+nucleotide_groseq_df <- cbind(nucleotidefreq, groseq$plussignal, groseq$minussignal)
+nucleotide_groseq_df$Annotation <- factor(nucleotide_groseq_df$Annotation)
+
+# hesc dataframe
+nucleotide_groseq_df_h <- cbind(nucleotidefreq_h, groseq_h$plussignal, groseq_h$minussignal)
+nucleotide_groseq_df_h$Annotation <- factor(nucleotide_groseq_df_h$Annotation)
+colnames(nucleotide_groseq_df_h) <- colnames(nucleotide_groseq_df) # Gm12878 and hESC dataframe must have the same colnames
+
+# Call the model_analysis function to get all the results
+nucleotide_groseq_analysis <- model_analysis(nucleotide_groseq_df, nucleotide_groseq_df_h, "nucleotide_groseq")
+nucleotide_groseq_model <- nucleotide_groseq_analysis[[1]]
+nucleotide_groseq_downsampled_model <- nucleotide_groseq_analysis[[2]]
+nucleotide_groseq_training <- nucleotide_groseq_analysis[[3]]
+nucleotide_groseq_downsampled_training <- nucleotide_groseq_analysis[[4]]
+nucleotide_groseq_bestTune <- nucleotide_groseq_analysis[[5]]
+nucleotide_groseq_downsampled_bestTune <- nucleotide_groseq_analysis[[6]]
+nucleotide_groseq_results <- nucleotide_groseq_analysis[[7]]
+nucleotide_groseq_downsampled_results <- nucleotide_groseq_analysis[[8]]
+nucleotide_groseq_test_results_confmatrix <- nucleotide_groseq_analysis[[9]]
+nucleotide_groseq_downsampled_test_results_confmatrix <- nucleotide_groseq_analysis[[10]]
+nucleotide_groseq_hESC_results_confmatrix <- nucleotide_groseq_analysis[[11]]
+nucleotide_groseq_downsampled_hESC_results_confmatrix <- nucleotide_groseq_analysis[[12]]
+```
+
+The best parameters by cross-validation accuracy.
+
+
+```r
+# Best parameters by cross-validation accuracy
+nucleotide_groseq_bestTune
+```
+
+```
+##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
+## 4     500         6 0.05     0                1                1         1
+```
+
+```r
+nucleotide_groseq_downsampled_bestTune
+```
+
+```
+##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
+## 4     500         6 0.05     0                1                1         1
+```
+
+The results from parameter tuning.
+
+
+```r
+# All results from parameter tuning
+nucleotide_groseq_results
+```
+
+```
+##     eta max_depth gamma colsample_bytree min_child_weight subsample
+## 1  0.05         4     0                1                1         1
+## 7  0.10         4     0                1                1         1
+## 3  0.05         6     0                1                1         1
+## 9  0.10         6     0                1                1         1
+## 5  0.05         8     0                1                1         1
+## 11 0.10         8     0                1                1         1
+## 2  0.05         4     0                1                1         1
+## 8  0.10         4     0                1                1         1
+## 4  0.05         6     0                1                1         1
+## 10 0.10         6     0                1                1         1
+## 6  0.05         8     0                1                1         1
+## 12 0.10         8     0                1                1         1
+##    nrounds  Accuracy     Kappa  AccuracySD    KappaSD
+## 1      200 0.7719069 0.3674537 0.004678958 0.01391639
+## 7      200 0.7765972 0.3963001 0.007359679 0.02285141
+## 3      200 0.7767352 0.3946259 0.006398046 0.01799696
+## 9      200 0.7771214 0.4054657 0.008746062 0.02476067
+## 5      200 0.7753556 0.3942275 0.005944204 0.01647349
+## 11     200 0.7753005 0.3987619 0.005709908 0.01626656
+## 2      500 0.7780596 0.4038833 0.005261260 0.01632244
+## 8      500 0.7785010 0.4112744 0.007036954 0.02031098
+## 4      500 0.7789977 0.4109687 0.006627567 0.01870081
+## 10     500 0.7772319 0.4100218 0.008088824 0.02299214
+## 6      500 0.7761282 0.4007938 0.005829797 0.01639266
+## 12     500 0.7750522 0.4002461 0.004767838 0.01420552
+```
+
+```r
+nucleotide_groseq_downsampled_results
+```
+
+```
+##     eta max_depth gamma colsample_bytree min_child_weight subsample
+## 1  0.05         4     0                1                1         1
+## 7  0.10         4     0                1                1         1
+## 3  0.05         6     0                1                1         1
+## 9  0.10         6     0                1                1         1
+## 5  0.05         8     0                1                1         1
+## 11 0.10         8     0                1                1         1
+## 2  0.05         4     0                1                1         1
+## 8  0.10         4     0                1                1         1
+## 4  0.05         6     0                1                1         1
+## 10 0.10         6     0                1                1         1
+## 6  0.05         8     0                1                1         1
+## 12 0.10         8     0                1                1         1
+##    nrounds  Accuracy     Kappa  AccuracySD     KappaSD
+## 1      200 0.7336394 0.4672783 0.002540719 0.005079903
+## 7      200 0.7358881 0.4717759 0.005143095 0.010287484
+## 3      200 0.7370838 0.4741673 0.003160374 0.006321051
+## 9      200 0.7391886 0.4783767 0.003729832 0.007463007
+## 5      200 0.7361749 0.4723492 0.004115164 0.008230520
+## 11     200 0.7353139 0.4706273 0.002711082 0.005423333
+## 2      500 0.7383278 0.4766549 0.005820200 0.011643407
+## 8      500 0.7351703 0.4703398 0.004945409 0.009892447
+## 4      500 0.7391890 0.4783776 0.005465065 0.010930166
+## 10     500 0.7365579 0.4731156 0.005145419 0.010289911
+## 6      500 0.7358399 0.4716794 0.003525473 0.007051413
+## 12     500 0.7356490 0.4712976 0.005970498 0.011941264
+```
+
+The variable importance for the models based on caret::varImp() and DALEX::variable_importance.
+
+
+```r
+# Call the variable_imp function to get the variable importance
+nucleotide_groseq_varimp <- variable_imp(nucleotide_groseq_model, nucleotide_groseq_downsampled_model,
+                                        nucleotide_groseq_training, nucleotide_groseq_downsampled_training, "nucleotide_groseq")
+nucleotide_groseq_caret <- nucleotide_groseq_varimp[[1]]
+nucleotide_groseq_downsampled_caret <- nucleotide_groseq_varimp[[2]]
+nucleotide_groseq_DALEX <- nucleotide_groseq_varimp[[3]]
+nucleotide_groseq_downsampled_DALEX <- nucleotide_groseq_varimp[[4]]
+
+# Plot the variable importance
+plot(nucleotide_groseq_caret, top = 10, main = "Variable importance nucleotide_groseq data (caret)")
+```
+
+![](ml_files/figure-html/nucleotide groseq variable importance-1.png)<!-- -->
+
+```r
+plot(nucleotide_groseq_DALEX)
+```
+
+![](ml_files/figure-html/nucleotide groseq variable importance-2.png)<!-- -->
+
+```r
+plot(nucleotide_groseq_downsampled_caret, top = 10, main = "Variable importance nucleotide_groseq downsampled data (caret)")
+```
+
+![](ml_files/figure-html/nucleotide groseq variable importance-3.png)<!-- -->
+
+```r
+plot(nucleotide_groseq_downsampled_DALEX)
+```
+
+![](ml_files/figure-html/nucleotide groseq variable importance-4.png)<!-- -->
+
+### Nucleotidefrequency and PolII based model
+
+A model based on the nucleotidefrequency and PolII data.
+
+
+```r
+# Build the dataframe with nucleotidefreq and PolII data
+nucleotide_polr2a_df <- cbind(nucleotidefreq, polr2a$signals)
+nucleotide_polr2a_df$Annotation <- factor(nucleotide_polr2a_df$Annotation)
+
+# hesc dataframe
+nucleotide_polr2a_df_h <- cbind(nucleotidefreq_h, polr2a_h$signals)
+nucleotide_polr2a_df_h$Annotation <- factor(nucleotide_polr2a_df_h$Annotation)
+colnames(nucleotide_polr2a_df_h) <- colnames(nucleotide_polr2a_df) # Gm12878 and hESC dataframe must have the same colnames
+
+# Call the model_analysis function to get all the results
+nucleotide_polr2a_analysis <- model_analysis(nucleotide_polr2a_df, nucleotide_polr2a_df_h, "nucleotide_polr2a")
+nucleotide_polr2a_model <- nucleotide_polr2a_analysis[[1]]
+nucleotide_polr2a_downsampled_model <- nucleotide_polr2a_analysis[[2]]
+nucleotide_polr2a_training <- nucleotide_polr2a_analysis[[3]]
+nucleotide_polr2a_downsampled_training <- nucleotide_polr2a_analysis[[4]]
+nucleotide_polr2a_bestTune <- nucleotide_polr2a_analysis[[5]]
+nucleotide_polr2a_downsampled_bestTune <- nucleotide_polr2a_analysis[[6]]
+nucleotide_polr2a_results <- nucleotide_polr2a_analysis[[7]]
+nucleotide_polr2a_downsampled_results <- nucleotide_polr2a_analysis[[8]]
+nucleotide_polr2a_test_results_confmatrix <- nucleotide_polr2a_analysis[[9]]
+nucleotide_polr2a_downsampled_test_results_confmatrix <- nucleotide_polr2a_analysis[[10]]
+nucleotide_polr2a_hESC_results_confmatrix <- nucleotide_polr2a_analysis[[11]]
+nucleotide_polr2a_downsampled_hESC_results_confmatrix <- nucleotide_polr2a_analysis[[12]]
+```
+
+The best parameters by cross-validation accuracy.
+
+
+```r
+# Best parameters by cross-validation accuracy
+nucleotide_polr2a_bestTune
+```
+
+```
+##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
+## 2     500         4 0.05     0                1                1         1
+```
+
+```r
+nucleotide_polr2a_downsampled_bestTune
+```
+
+```
+##   nrounds max_depth  eta gamma colsample_bytree min_child_weight subsample
+## 2     500         4 0.05     0                1                1         1
+```
+
+The results from parameter tuning.
+
+
+```r
+# All results from parameter tuning
+nucleotide_polr2a_results
+```
+
+```
+##     eta max_depth gamma colsample_bytree min_child_weight subsample
+## 1  0.05         4     0                1                1         1
+## 7  0.10         4     0                1                1         1
+## 3  0.05         6     0                1                1         1
+## 9  0.10         6     0                1                1         1
+## 5  0.05         8     0                1                1         1
+## 11 0.10         8     0                1                1         1
+## 2  0.05         4     0                1                1         1
+## 8  0.10         4     0                1                1         1
+## 4  0.05         6     0                1                1         1
+## 10 0.10         6     0                1                1         1
+## 6  0.05         8     0                1                1         1
+## 12 0.10         8     0                1                1         1
+##    nrounds  Accuracy     Kappa  AccuracySD    KappaSD
+## 1      200 0.7713277 0.3688325 0.006703294 0.01815310
+## 7      200 0.7747213 0.3926969 0.005750318 0.01547712
+## 3      200 0.7751075 0.3907053 0.005284387 0.01436756
+## 9      200 0.7750799 0.3991511 0.005279062 0.01278787
+## 5      200 0.7754938 0.3943476 0.004137632 0.01195315
+## 11     200 0.7739487 0.3972803 0.006437421 0.01595566
+## 2      500 0.7762939 0.3990788 0.005734107 0.01515023
+## 8      500 0.7755765 0.4044355 0.007078773 0.01714629
+## 4      500 0.7745282 0.3984761 0.004944537 0.01345024
+## 10     500 0.7728726 0.3986617 0.005167134 0.01214914
+## 6      500 0.7753282 0.3979574 0.004517119 0.01266482
+## 12     500 0.7742798 0.4004497 0.006298601 0.01496926
+```
+
+```r
+nucleotide_polr2a_downsampled_results
+```
+
+```
+##     eta max_depth gamma colsample_bytree min_child_weight subsample
+## 1  0.05         4     0                1                1         1
+## 7  0.10         4     0                1                1         1
+## 3  0.05         6     0                1                1         1
+## 9  0.10         6     0                1                1         1
+## 5  0.05         8     0                1                1         1
+## 11 0.10         8     0                1                1         1
+## 2  0.05         4     0                1                1         1
+## 8  0.10         4     0                1                1         1
+## 4  0.05         6     0                1                1         1
+## 10 0.10         6     0                1                1         1
+## 6  0.05         8     0                1                1         1
+## 12 0.10         8     0                1                1         1
+##    nrounds  Accuracy     Kappa  AccuracySD     KappaSD
+## 1      200 0.7313905 0.4627800 0.008081560 0.016162034
+## 7      200 0.7350741 0.4701474 0.007586516 0.015171297
+## 3      200 0.7305775 0.4611544 0.005336627 0.010673147
+## 9      200 0.7303382 0.4606755 0.004400737 0.008798356
+## 5      200 0.7303378 0.4606747 0.006614009 0.013226305
+## 11     200 0.7286154 0.4572299 0.009229833 0.018458191
+## 2      500 0.7362702 0.4725397 0.007543103 0.015084520
+## 8      500 0.7357436 0.4714863 0.008181770 0.016361406
+## 4      500 0.7330651 0.4661293 0.006779304 0.013557877
+## 10     500 0.7268941 0.4537874 0.003758442 0.007515004
+## 6      500 0.7315343 0.4630675 0.005542332 0.011081869
+## 12     500 0.7326823 0.4653639 0.005261517 0.010519951
+```
+
+The variable importance for the models based on caret::varImp() and DALEX::variable_importance.
+
+
+```r
+# Call the variable_imp function to get the variable importance
+nucleotide_polr2a_varimp <- variable_imp(nucleotide_polr2a_model, nucleotide_polr2a_downsampled_model,
+                                  nucleotide_polr2a_training, nucleotide_polr2a_downsampled_training, "nucleotide_polr2a")
+nucleotide_polr2a_caret <- nucleotide_polr2a_varimp[[1]]
+nucleotide_polr2a_downsampled_caret <- nucleotide_polr2a_varimp[[2]]
+nucleotide_polr2a_DALEX <- nucleotide_polr2a_varimp[[3]]
+nucleotide_polr2a_downsampled_DALEX <- nucleotide_polr2a_varimp[[4]]
+
+# Plot the variable importance
+plot(nucleotide_polr2a_caret, top = 10, main = "Variable importance nucleotide_polr2a data (caret)")
+```
+
+![](ml_files/figure-html/nucleotide polr2a variable importance-1.png)<!-- -->
+
+```r
+plot(nucleotide_polr2a_DALEX)
+```
+
+![](ml_files/figure-html/nucleotide polr2a variable importance-2.png)<!-- -->
+
+```r
+plot(nucleotide_polr2a_downsampled_caret, top = 10, main = "Variable importance nucleotide_polr2a downsampled data (caret)")
+```
+
+![](ml_files/figure-html/nucleotide polr2a variable importance-3.png)<!-- -->
+
+```r
+plot(nucleotide_polr2a_downsampled_DALEX)
+```
+
+![](ml_files/figure-html/nucleotide polr2a variable importance-4.png)<!-- -->
+
 ### DNAse-seq based model
 
 A model based only on the DNAse-seq data.
@@ -1184,6 +1979,11 @@ accuracy_results <- c(full = full_downsampled_test_results_confmatrix$overall["A
                       nucleotide = nucleotide_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
                       dnase = nucleotide_dnase_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
                       rnaseq = nucleotide_rnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      h3k27ac = nucleotide_totalrnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      h3k4me1 = nucleotide_totalrnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      cage = nucleotide_totalrnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      groseq = nucleotide_totalrnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      polr2a = nucleotide_totalrnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
                       totalrnaseq = nucleotide_totalrnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
                       dnase_only = dnase_downsampled_test_results_confmatrix$overall["Accuracy"][[1]])
 barplot(sort(accuracy_results, decreasing = TRUE), ylim = c(0,1), main = "Accuracy of the different models", xlab = "Model",

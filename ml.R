@@ -396,6 +396,256 @@ plot(nucleotide_totalrnaseq_downsampled_DALEX)
 
 ##########
 
+## Nucleotidefreq and H3K27ac data
+
+# Build the dataframe with nucleotidefreq and H3k27ac data
+nucleotide_h3k27ac_df <- cbind(nucleotidefreq, h3k27ac$signals)
+nucleotide_h3k27ac_df$Annotation <- factor(nucleotide_h3k27ac_df$Annotation)
+
+# hesc dataframe
+nucleotide_h3k27ac_df_h <- cbind(nucleotidefreq_h, h3k27ac_h$signals)
+nucleotide_h3k27ac_df_h$Annotation <- factor(nucleotide_h3k27ac_df_h$Annotation)
+colnames(nucleotide_h3k27ac_df_h) <- colnames(nucleotide_h3k27ac_df) # Gm12878 and hESC dataframe must have the same colnames
+
+# Call the model_analysis function to get all the results
+nucleotide_h3k27ac_analysis <- model_analysis(nucleotide_h3k27ac_df, nucleotide_h3k27ac_df_h, "nucleotide_h3k27ac")
+nucleotide_h3k27ac_model <- nucleotide_h3k27ac_analysis[[1]]
+nucleotide_h3k27ac_downsampled_model <- nucleotide_h3k27ac_analysis[[2]]
+nucleotide_h3k27ac_training <- nucleotide_h3k27ac_analysis[[3]]
+nucleotide_h3k27ac_downsampled_training <- nucleotide_h3k27ac_analysis[[4]]
+nucleotide_h3k27ac_bestTune <- nucleotide_h3k27ac_analysis[[5]]
+nucleotide_h3k27ac_downsampled_bestTune <- nucleotide_h3k27ac_analysis[[6]]
+nucleotide_h3k27ac_results <- nucleotide_h3k27ac_analysis[[7]]
+nucleotide_h3k27ac_downsampled_results <- nucleotide_h3k27ac_analysis[[8]]
+nucleotide_h3k27ac_test_results_confmatrix <- nucleotide_h3k27ac_analysis[[9]]
+nucleotide_h3k27ac_downsampled_test_results_confmatrix <- nucleotide_h3k27ac_analysis[[10]]
+nucleotide_h3k27ac_hESC_results_confmatrix <- nucleotide_h3k27ac_analysis[[11]]
+nucleotide_h3k27ac_downsampled_hESC_results_confmatrix <- nucleotide_h3k27ac_analysis[[12]]
+
+# Best parameters by cross-validation accuracy
+nucleotide_h3k27ac_bestTune
+nucleotide_h3k27ac_downsampled_bestTune
+
+# All results from parameter tuning
+nucleotide_h3k27ac_results
+nucleotide_h3k27ac_downsampled_results
+
+# Call the variable_imp function to get the variable importance
+nucleotide_h3k27ac_varimp <- variable_imp(nucleotide_h3k27ac_model, nucleotide_h3k27ac_downsampled_model,
+                                        nucleotide_h3k27ac_training, nucleotide_h3k27ac_downsampled_training, "nucleotide_h3k27ac")
+nucleotide_h3k27ac_caret <- nucleotide_h3k27ac_varimp[[1]]
+nucleotide_h3k27ac_downsampled_caret <- nucleotide_h3k27ac_varimp[[2]]
+nucleotide_h3k27ac_DALEX <- nucleotide_h3k27ac_varimp[[3]]
+nucleotide_h3k27ac_downsampled_DALEX <- nucleotide_h3k27ac_varimp[[4]]
+
+# Plot the variable importance
+plot(nucleotide_h3k27ac_caret, top = 10, main = "Variable importance nucleotide_h3k27ac data (caret)")
+plot(nucleotide_h3k27ac_DALEX)
+plot(nucleotide_h3k27ac_downsampled_caret, top = 10, main = "Variable importance nucleotide_h3k27ac downsampled data (caret)")
+plot(nucleotide_h3k27ac_downsampled_DALEX)
+
+##########
+
+## Nucleotidefreq and H3K4me1 data
+
+# Build the dataframe with nucleotidefreq and H3K4me1 data
+nucleotide_h3k4me1_df <- cbind(nucleotidefreq, h3k4me1$signals)
+nucleotide_h3k4me1_df$Annotation <- factor(nucleotide_h3k4me1_df$Annotation)
+
+# hesc dataframe
+nucleotide_h3k4me1_df_h <- cbind(nucleotidefreq_h, h3k4me1_h$signals)
+nucleotide_h3k4me1_df_h$Annotation <- factor(nucleotide_h3k4me1_df_h$Annotation)
+colnames(nucleotide_h3k4me1_df_h) <- colnames(nucleotide_h3k4me1_df) # Gm12878 and hESC dataframe must have the same colnames
+
+# Call the model_analysis function to get all the results
+nucleotide_h3k4me1_analysis <- model_analysis(nucleotide_h3k4me1_df, nucleotide_h3k4me1_df_h, "nucleotide_h3k4me1")
+nucleotide_h3k4me1_model <- nucleotide_h3k4me1_analysis[[1]]
+nucleotide_h3k4me1_downsampled_model <- nucleotide_h3k4me1_analysis[[2]]
+nucleotide_h3k4me1_training <- nucleotide_h3k4me1_analysis[[3]]
+nucleotide_h3k4me1_downsampled_training <- nucleotide_h3k4me1_analysis[[4]]
+nucleotide_h3k4me1_bestTune <- nucleotide_h3k4me1_analysis[[5]]
+nucleotide_h3k4me1_downsampled_bestTune <- nucleotide_h3k4me1_analysis[[6]]
+nucleotide_h3k4me1_results <- nucleotide_h3k4me1_analysis[[7]]
+nucleotide_h3k4me1_downsampled_results <- nucleotide_h3k4me1_analysis[[8]]
+nucleotide_h3k4me1_test_results_confmatrix <- nucleotide_h3k4me1_analysis[[9]]
+nucleotide_h3k4me1_downsampled_test_results_confmatrix <- nucleotide_h3k4me1_analysis[[10]]
+nucleotide_h3k4me1_hESC_results_confmatrix <- nucleotide_h3k4me1_analysis[[11]]
+nucleotide_h3k4me1_downsampled_hESC_results_confmatrix <- nucleotide_h3k4me1_analysis[[12]]
+
+# Best parameters by cross-validation accuracy
+nucleotide_h3k4me1_bestTune
+nucleotide_h3k4me1_downsampled_bestTune
+
+# All results from parameter tuning
+nucleotide_h3k4me1_results
+nucleotide_h3k4me1_downsampled_results
+
+# Call the variable_imp function to get the variable importance
+nucleotide_h3k4me1_varimp <- variable_imp(nucleotide_h3k4me1_model, nucleotide_h3k4me1_downsampled_model,
+                                          nucleotide_h3k4me1_training, nucleotide_h3k4me1_downsampled_training, "nucleotide_h3k4me1")
+nucleotide_h3k4me1_caret <- nucleotide_h3k4me1_varimp[[1]]
+nucleotide_h3k4me1_downsampled_caret <- nucleotide_h3k4me1_varimp[[2]]
+nucleotide_h3k4me1_DALEX <- nucleotide_h3k4me1_varimp[[3]]
+nucleotide_h3k4me1_downsampled_DALEX <- nucleotide_h3k4me1_varimp[[4]]
+
+# Plot the variable importance
+plot(nucleotide_h3k4me1_caret, top = 10, main = "Variable importance nucleotide_h3k4me1 data (caret)")
+plot(nucleotide_h3k4me1_DALEX)
+plot(nucleotide_h3k4me1_downsampled_caret, top = 10, main = "Variable importance nucleotide_h3k4me1 downsampled data (caret)")
+plot(nucleotide_h3k4me1_downsampled_DALEX)
+
+##########
+
+## Nucleotidefreq and CAGE data
+
+# Build the dataframe with nucleotidefreq and CAGE data
+nucleotide_cage_df <- cbind(nucleotidefreq, cage$plussignal, cage$minussignal)
+nucleotide_cage_df$Annotation <- factor(nucleotide_cage_df$Annotation)
+
+# hesc dataframe
+nucleotide_cage_df_h <- cbind(nucleotidefreq_h, cage_h$plussignal, cage_h$minussignal)
+nucleotide_cage_df_h$Annotation <- factor(nucleotide_cage_df_h$Annotation)
+colnames(nucleotide_cage_df_h) <- colnames(nucleotide_cage_df) # Gm12878 and hESC dataframe must have the same colnames
+
+# Call the model_analysis function to get all the results
+nucleotide_cage_analysis <- model_analysis(nucleotide_cage_df, nucleotide_cage_df_h, "nucleotide_cage")
+nucleotide_cage_model <- nucleotide_cage_analysis[[1]]
+nucleotide_cage_downsampled_model <- nucleotide_cage_analysis[[2]]
+nucleotide_cage_training <- nucleotide_cage_analysis[[3]]
+nucleotide_cage_downsampled_training <- nucleotide_cage_analysis[[4]]
+nucleotide_cage_bestTune <- nucleotide_cage_analysis[[5]]
+nucleotide_cage_downsampled_bestTune <- nucleotide_cage_analysis[[6]]
+nucleotide_cage_results <- nucleotide_cage_analysis[[7]]
+nucleotide_cage_downsampled_results <- nucleotide_cage_analysis[[8]]
+nucleotide_cage_test_results_confmatrix <- nucleotide_cage_analysis[[9]]
+nucleotide_cage_downsampled_test_results_confmatrix <- nucleotide_cage_analysis[[10]]
+nucleotide_cage_hESC_results_confmatrix <- nucleotide_cage_analysis[[11]]
+nucleotide_cage_downsampled_hESC_results_confmatrix <- nucleotide_cage_analysis[[12]]
+
+# Best parameters by cross-validation accuracy
+nucleotide_cage_bestTune
+nucleotide_cage_downsampled_bestTune
+
+# All results from parameter tuning
+nucleotide_cage_results
+nucleotide_cage_downsampled_results
+
+# Call the variable_imp function to get the variable importance
+nucleotide_cage_varimp <- variable_imp(nucleotide_cage_model, nucleotide_cage_downsampled_model,
+                                         nucleotide_cage_training, nucleotide_cage_downsampled_training, "nucleotide_cage")
+nucleotide_cage_caret <- nucleotide_cage_varimp[[1]]
+nucleotide_cage_downsampled_caret <- nucleotide_cage_varimp[[2]]
+nucleotide_cage_DALEX <- nucleotide_cage_varimp[[3]]
+nucleotide_cage_downsampled_DALEX <- nucleotide_cage_varimp[[4]]
+
+# Plot the variable importance
+plot(nucleotide_cage_caret, top = 10, main = "Variable importance nucleotide_cage data (caret)")
+plot(nucleotide_cage_DALEX)
+plot(nucleotide_cage_downsampled_caret, top = 10, main = "Variable importance nucleotide_cage downsampled data (caret)")
+plot(nucleotide_cage_downsampled_DALEX)
+
+##########
+
+## Nucleotidefreq and GRO-seq data
+
+# Build the dataframe with nucleotidefreq and GRO-seq data
+nucleotide_groseq_df <- cbind(nucleotidefreq, groseq$plussignal, groseq$minussignal)
+nucleotide_groseq_df$Annotation <- factor(nucleotide_groseq_df$Annotation)
+
+# hesc dataframe
+nucleotide_groseq_df_h <- cbind(nucleotidefreq_h, groseq_h$plussignal, groseq_h$minussignal)
+nucleotide_groseq_df_h$Annotation <- factor(nucleotide_groseq_df_h$Annotation)
+colnames(nucleotide_groseq_df_h) <- colnames(nucleotide_groseq_df) # Gm12878 and hESC dataframe must have the same colnames
+
+# Call the model_analysis function to get all the results
+nucleotide_groseq_analysis <- model_analysis(nucleotide_groseq_df, nucleotide_groseq_df_h, "nucleotide_groseq")
+nucleotide_groseq_model <- nucleotide_groseq_analysis[[1]]
+nucleotide_groseq_downsampled_model <- nucleotide_groseq_analysis[[2]]
+nucleotide_groseq_training <- nucleotide_groseq_analysis[[3]]
+nucleotide_groseq_downsampled_training <- nucleotide_groseq_analysis[[4]]
+nucleotide_groseq_bestTune <- nucleotide_groseq_analysis[[5]]
+nucleotide_groseq_downsampled_bestTune <- nucleotide_groseq_analysis[[6]]
+nucleotide_groseq_results <- nucleotide_groseq_analysis[[7]]
+nucleotide_groseq_downsampled_results <- nucleotide_groseq_analysis[[8]]
+nucleotide_groseq_test_results_confmatrix <- nucleotide_groseq_analysis[[9]]
+nucleotide_groseq_downsampled_test_results_confmatrix <- nucleotide_groseq_analysis[[10]]
+nucleotide_groseq_hESC_results_confmatrix <- nucleotide_groseq_analysis[[11]]
+nucleotide_groseq_downsampled_hESC_results_confmatrix <- nucleotide_groseq_analysis[[12]]
+
+# Best parameters by cross-validation accuracy
+nucleotide_groseq_bestTune
+nucleotide_groseq_downsampled_bestTune
+
+# All results from parameter tuning
+nucleotide_groseq_results
+nucleotide_groseq_downsampled_results
+
+# Call the variable_imp function to get the variable importance
+nucleotide_groseq_varimp <- variable_imp(nucleotide_groseq_model, nucleotide_groseq_downsampled_model,
+                                       nucleotide_groseq_training, nucleotide_groseq_downsampled_training, "nucleotide_groseq")
+nucleotide_groseq_caret <- nucleotide_groseq_varimp[[1]]
+nucleotide_groseq_downsampled_caret <- nucleotide_groseq_varimp[[2]]
+nucleotide_groseq_DALEX <- nucleotide_groseq_varimp[[3]]
+nucleotide_groseq_downsampled_DALEX <- nucleotide_groseq_varimp[[4]]
+
+# Plot the variable importance
+plot(nucleotide_groseq_caret, top = 10, main = "Variable importance nucleotide_groseq data (caret)")
+plot(nucleotide_groseq_DALEX)
+plot(nucleotide_groseq_downsampled_caret, top = 10, main = "Variable importance nucleotide_groseq downsampled data (caret)")
+plot(nucleotide_groseq_downsampled_DALEX)
+
+##########
+
+## Nucleotidefreq and PolII data
+
+# Build the dataframe with nucleotidefreq and PolII data
+nucleotide_polr2a_df <- cbind(nucleotidefreq, polr2a$signals)
+nucleotide_polr2a_df$Annotation <- factor(nucleotide_polr2a_df$Annotation)
+
+# hesc dataframe
+nucleotide_polr2a_df_h <- cbind(nucleotidefreq_h, polr2a_h$signals)
+nucleotide_polr2a_df_h$Annotation <- factor(nucleotide_polr2a_df_h$Annotation)
+colnames(nucleotide_polr2a_df_h) <- colnames(nucleotide_polr2a_df) # Gm12878 and hESC dataframe must have the same colnames
+
+# Call the model_analysis function to get all the results
+nucleotide_polr2a_analysis <- model_analysis(nucleotide_polr2a_df, nucleotide_polr2a_df_h, "nucleotide_polr2a")
+nucleotide_polr2a_model <- nucleotide_polr2a_analysis[[1]]
+nucleotide_polr2a_downsampled_model <- nucleotide_polr2a_analysis[[2]]
+nucleotide_polr2a_training <- nucleotide_polr2a_analysis[[3]]
+nucleotide_polr2a_downsampled_training <- nucleotide_polr2a_analysis[[4]]
+nucleotide_polr2a_bestTune <- nucleotide_polr2a_analysis[[5]]
+nucleotide_polr2a_downsampled_bestTune <- nucleotide_polr2a_analysis[[6]]
+nucleotide_polr2a_results <- nucleotide_polr2a_analysis[[7]]
+nucleotide_polr2a_downsampled_results <- nucleotide_polr2a_analysis[[8]]
+nucleotide_polr2a_test_results_confmatrix <- nucleotide_polr2a_analysis[[9]]
+nucleotide_polr2a_downsampled_test_results_confmatrix <- nucleotide_polr2a_analysis[[10]]
+nucleotide_polr2a_hESC_results_confmatrix <- nucleotide_polr2a_analysis[[11]]
+nucleotide_polr2a_downsampled_hESC_results_confmatrix <- nucleotide_polr2a_analysis[[12]]
+
+# Best parameters by cross-validation accuracy
+nucleotide_polr2a_bestTune
+nucleotide_polr2a_downsampled_bestTune
+
+# All results from parameter tuning
+nucleotide_polr2a_results
+nucleotide_polr2a_downsampled_results
+
+# Call the variable_imp function to get the variable importance
+nucleotide_polr2a_varimp <- variable_imp(nucleotide_polr2a_model, nucleotide_polr2a_downsampled_model,
+                                          nucleotide_polr2a_training, nucleotide_polr2a_downsampled_training, "nucleotide_polr2a")
+nucleotide_polr2a_caret <- nucleotide_polr2a_varimp[[1]]
+nucleotide_polr2a_downsampled_caret <- nucleotide_polr2a_varimp[[2]]
+nucleotide_polr2a_DALEX <- nucleotide_polr2a_varimp[[3]]
+nucleotide_polr2a_downsampled_DALEX <- nucleotide_polr2a_varimp[[4]]
+
+# Plot the variable importance
+plot(nucleotide_polr2a_caret, top = 10, main = "Variable importance nucleotide_polr2a data (caret)")
+plot(nucleotide_polr2a_DALEX)
+plot(nucleotide_polr2a_downsampled_caret, top = 10, main = "Variable importance nucleotide_polr2a downsampled data (caret)")
+plot(nucleotide_polr2a_downsampled_DALEX)
+
+##########
+
 ## Only DNAse-seq data
 
 # Call the model_analysis function to get all the results
@@ -483,9 +733,14 @@ barplot(hESC_result_matrix, beside = TRUE, legend.text = TRUE, ylim = c(0,1), ma
 # Sorted order of the accuracy of the different models (only downsampled models)
 accuracy_results <- c(full = full_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
                       nucleotide = nucleotide_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
-                      nucleotide_dnase = nucleotide_dnase_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
-                      nucleotide_rnaseq = nucleotide_rnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
-                      nucleotide_totalrnaseq = nucleotide_totalrnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
-                      dnase = dnase_downsampled_test_results_confmatrix$overall["Accuracy"][[1]])
+                      dnase = nucleotide_dnase_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      rnaseq = nucleotide_rnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      h3k27ac = nucleotide_h3k27ac_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      h3k4me1 = nucleotide_h3k4me1_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      cage = nucleotide_cage_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      groseq = nucleotide_groseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      polr2a = nucleotide_polr2a_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      totalrnaseq = nucleotide_totalrnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      dnase_only = dnase_downsampled_test_results_confmatrix$overall["Accuracy"][[1]])
 barplot(sort(accuracy_results, decreasing = TRUE), ylim = c(0,1), main = "Accuracy of the different models", xlab = "Model",
-        ylab = "Accuracy", cex.names = 0.7)
+        ylab = "Accuracy", cex.names = 0.55)

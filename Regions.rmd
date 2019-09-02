@@ -182,7 +182,7 @@ filtered_peaks_union <- union(filtered_peaks_union, blacklist)
 
 Call the function to bulid the negative sets. The negative regions sets based on the idr peaks don't include flanking regions of blacklist regions and only uses flanking regions of p300 peaks but they use the blacklist regions as a filter in the end. This avoids getting regions on chrY or chrM in the negative set.
 
-```{r neagtive sets}
+```{r negative sets}
 # The negative regions based on the manually filtered peaks of both replicates (just for testing on GM12878)
 filtered_peaks_negative_regions_gm12878 <- negative_regions(filtered_peaks_union, regionsize, blacklist, genome)
 

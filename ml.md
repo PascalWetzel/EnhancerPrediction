@@ -1,7 +1,7 @@
 ---
 title: "Gradient boosting models"
 author: "Pascal Wetzel"
-date: "28 August, 2019"
+date: "29 August, 2019"
 output: 
   html_document: 
     keep_md: yes
@@ -1929,7 +1929,7 @@ test_result_matrix <- matrix(c(full_test_results_confmatrix$overall["Accuracy"],
                                         c("full","full_down","nucleotide","nucleotide_down", "nucleotide_dnase", "nucleotide_dnase_down")))
 
 barplot(test_result_matrix, beside = TRUE, legend.text = TRUE, ylim = c(0,1), main = "Results from test set",
-        xlab = "Experiment", ylab = "Values", cex.names = 1, args.legend = list(x = "topright", inset = c(0,-0.1)))
+        xlab = "Experiment", ylab = "Values", cex.names = 0.8, args.legend = list(x = "topright", inset = c(0,-0.1)))
 ```
 
 ![](ml_files/figure-html/results test set plot-1.png)<!-- -->
@@ -1964,7 +1964,7 @@ hESC_result_matrix <- matrix(c(full_hESC_results_confmatrix$overall["Accuracy"],
                                                "nucleotide_dnase", "nucleotide_dnase_down")))
 
 barplot(hESC_result_matrix, beside = TRUE, legend.text = TRUE, ylim = c(0,1), main = "Reults from hESC set",
-        xlab = "Experiment", ylab = "Values", cex.names = 1, args.legend = list(x = "topright", inset = c(0,-0.1)))
+        xlab = "Experiment", ylab = "Values", cex.names = 0.8, args.legend = list(x = "topright", inset = c(0,-0.1)))
 ```
 
 ![](ml_files/figure-html/results hESC set plot-1.png)<!-- -->
@@ -1979,15 +1979,15 @@ accuracy_results <- c(full = full_downsampled_test_results_confmatrix$overall["A
                       nucleotide = nucleotide_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
                       dnase = nucleotide_dnase_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
                       rnaseq = nucleotide_rnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
-                      h3k27ac = nucleotide_totalrnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
-                      h3k4me1 = nucleotide_totalrnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
-                      cage = nucleotide_totalrnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
-                      groseq = nucleotide_totalrnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
-                      polr2a = nucleotide_totalrnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      h3k27ac = nucleotide_h3k27ac_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      h3k4me1 = nucleotide_h3k4me1_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      cage = nucleotide_cage_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      groseq = nucleotide_groseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
+                      polr2a = nucleotide_polr2a_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
                       totalrnaseq = nucleotide_totalrnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
                       dnase_only = dnase_downsampled_test_results_confmatrix$overall["Accuracy"][[1]])
 barplot(sort(accuracy_results, decreasing = TRUE), ylim = c(0,1), main = "Accuracy of the different models", xlab = "Model",
-        ylab = "Accuracy", cex.names = 0.7)
+        ylab = "Accuracy", cex.names = 0.8)
 ```
 
 ![](ml_files/figure-html/accuracy results-1.png)<!-- -->

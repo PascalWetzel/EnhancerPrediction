@@ -241,7 +241,7 @@ full_downsampled_results
 
 The variable importance for the models based on caret::varImp() and DALEX::variable_importance.
 
-````{r full variable importance}
+````{r full variable importance, cache = TRUE}
 # Call the variable_imp function to get the variable importance
 full_varimp <- variable_imp(full_model, full_downsampled_model, full_training, full_downsampled_training, "full")
 full_caret <- full_varimp[[1]]
@@ -295,7 +295,7 @@ nucleotide_downsampled_results
 
 The variable importance for the models based on caret::varImp() and DALEX::variable_importance.
 
-````{r nucleotide variable importance}
+````{r nucleotide variable importance, cache = TRUE}
 # Call the variable_imp function to get the variable importance
 nucleotide_varimp <- variable_imp(nucleotide_model, nucleotide_downsampled_model,
                                   nucleotide_training, nucleotide_downsampled_training, "nucleotide")
@@ -359,7 +359,7 @@ nucleotide_dnase_downsampled_results
 
 The variable importance for the models based on caret::varImp() and DALEX::variable_importance.
 
-````{r nucleotide dnase variable importance}
+````{r nucleotide dnase variable importance, cache = TRUE}
 # Call the variable_imp function to get the variable importance
 nucleotide_dnase_varimp <- variable_imp(nucleotide_dnase_model, nucleotide_dnase_downsampled_model,
                                   nucleotide_dnase_training, nucleotide_dnase_downsampled_training, "nucleotide_dnase")
@@ -423,7 +423,7 @@ nucleotide_rnaseq_downsampled_results
 
 The variable importance for the models based on caret::varImp() and DALEX::variable_importance.
 
-````{r nucleotide rna variable importance}
+````{r nucleotide rna variable importance, cache = TRUE}
 # Call the variable_imp function to get the variable importance
 nucleotide_rnaseq_varimp <- variable_imp(nucleotide_rnaseq_model, nucleotide_rnaseq_downsampled_model,
                                         nucleotide_rnaseq_training, nucleotide_rnaseq_downsampled_training, "nucleotide_rnaseq")
@@ -487,7 +487,7 @@ nucleotide_totalrnaseq_downsampled_results
 
 The variable importance for the models based on caret::varImp() and DALEX::variable_importance.
 
-````{r nucleotide totalrna variable importance}
+````{r nucleotide totalrna variable importance, cache = TRUE}
 # Call the variable_imp function to get the variable importance
 nucleotide_totalrnaseq_varimp <- variable_imp(nucleotide_totalrnaseq_model, nucleotide_totalrnaseq_downsampled_model,
                                          nucleotide_totalrnaseq_training, nucleotide_totalrnaseq_downsampled_training,
@@ -552,7 +552,7 @@ nucleotide_h3k27ac_downsampled_results
 
 The variable importance for the models based on caret::varImp() and DALEX::variable_importance.
 
-````{r nucleotide h3k27ac variable importance}
+````{r nucleotide h3k27ac variable importance, cache = TRUE}
 # Call the variable_imp function to get the variable importance
 nucleotide_h3k27ac_varimp <- variable_imp(nucleotide_h3k27ac_model, nucleotide_h3k27ac_downsampled_model,
                                   nucleotide_h3k27ac_training, nucleotide_h3k27ac_downsampled_training, "nucleotide_h3k27ac")
@@ -616,7 +616,7 @@ nucleotide_h3k4me1_downsampled_results
 
 The variable importance for the models based on caret::varImp() and DALEX::variable_importance.
 
-````{r nucleotide h3k4me1 variable importance}
+````{r nucleotide h3k4me1 variable importance, cache = TRUE}
 # Call the variable_imp function to get the variable importance
 nucleotide_h3k4me1_varimp <- variable_imp(nucleotide_h3k4me1_model, nucleotide_h3k4me1_downsampled_model,
                                   nucleotide_h3k4me1_training, nucleotide_h3k4me1_downsampled_training, "nucleotide_h3k4me1")
@@ -680,7 +680,7 @@ nucleotide_cage_downsampled_results
 
 The variable importance for the models based on caret::varImp() and DALEX::variable_importance.
 
-````{r nucleotide cage variable importance}
+````{r nucleotide cage variable importance, cache = TRUE}
 # Call the variable_imp function to get the variable importance
 nucleotide_cage_varimp <- variable_imp(nucleotide_cage_model, nucleotide_cage_downsampled_model,
                                         nucleotide_cage_training, nucleotide_cage_downsampled_training, "nucleotide_cage")
@@ -744,7 +744,7 @@ nucleotide_groseq_downsampled_results
 
 The variable importance for the models based on caret::varImp() and DALEX::variable_importance.
 
-````{r nucleotide groseq variable importance}
+````{r nucleotide groseq variable importance, cache = TRUE}
 # Call the variable_imp function to get the variable importance
 nucleotide_groseq_varimp <- variable_imp(nucleotide_groseq_model, nucleotide_groseq_downsampled_model,
                                         nucleotide_groseq_training, nucleotide_groseq_downsampled_training, "nucleotide_groseq")
@@ -808,7 +808,7 @@ nucleotide_polr2a_downsampled_results
 
 The variable importance for the models based on caret::varImp() and DALEX::variable_importance.
 
-````{r nucleotide polr2a variable importance}
+````{r nucleotide polr2a variable importance, cache = TRUE}
 # Call the variable_imp function to get the variable importance
 nucleotide_polr2a_varimp <- variable_imp(nucleotide_polr2a_model, nucleotide_polr2a_downsampled_model,
                                   nucleotide_polr2a_training, nucleotide_polr2a_downsampled_training, "nucleotide_polr2a")
@@ -869,7 +869,7 @@ dnase_downsampled_results
 
 The accuracy, sensitivity and specificity of the models on the test set.
 
-```{r results test set plot, fig.height = 6}
+```{r results test set plot, fig.height = 6, fig.width = 10}
 test_result_matrix <- matrix(c(full_test_results_confmatrix$overall["Accuracy"],
                           full_downsampled_test_results_confmatrix$overall["Accuracy"],
                           nucleotide_test_results_confmatrix$overall["Accuracy"],
@@ -893,14 +893,14 @@ test_result_matrix <- matrix(c(full_test_results_confmatrix$overall["Accuracy"],
                                         c("full","full_down","nucleotide","nucleotide_down", "nucleotide_dnase", "nucleotide_dnase_down")))
 
 barplot(test_result_matrix, beside = TRUE, legend.text = TRUE, ylim = c(0,1), main = "Results from test set",
-        xlab = "Experiment", ylab = "Values", cex.names = 1, args.legend = list(x = "topright", inset = c(0,-0.1)))
+        xlab = "Experiment", ylab = "Values", cex.names = 0.8, args.legend = list(x = "topright", inset = c(0,-0.1)))
 ```
 
 #### hESC set
 
 The accuracy, sensitivity and specificity of the models on the hESC set.
 
-```{r results hESC set plot, fig.height = 6}
+```{r results hESC set plot, fig.height = 6, fig.width = 10}
 hESC_result_matrix <- matrix(c(full_hESC_results_confmatrix$overall["Accuracy"],
                                full_downsampled_hESC_results_confmatrix$overall["Accuracy"],
                                nucleotide_hESC_results_confmatrix$overall["Accuracy"],
@@ -925,14 +925,14 @@ hESC_result_matrix <- matrix(c(full_hESC_results_confmatrix$overall["Accuracy"],
                                                "nucleotide_dnase", "nucleotide_dnase_down")))
 
 barplot(hESC_result_matrix, beside = TRUE, legend.text = TRUE, ylim = c(0,1), main = "Reults from hESC set",
-        xlab = "Experiment", ylab = "Values", cex.names = 1, args.legend = list(x = "topright", inset = c(0,-0.1)))
+        xlab = "Experiment", ylab = "Values", cex.names = 0.8, args.legend = list(x = "topright", inset = c(0,-0.1)))
 ```
 
 #### Datatype ranking
 
 Sorted order of the accuracy of the different models (only downsampled models)
 
-```{r accuracy results}
+```{r accuracy results, fig.width = 10}
 accuracy_results <- c(full = full_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
                       nucleotide = nucleotide_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
                       dnase = nucleotide_dnase_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
@@ -945,7 +945,7 @@ accuracy_results <- c(full = full_downsampled_test_results_confmatrix$overall["A
                       totalrnaseq = nucleotide_totalrnaseq_downsampled_test_results_confmatrix$overall["Accuracy"][[1]],
                       dnase_only = dnase_downsampled_test_results_confmatrix$overall["Accuracy"][[1]])
 barplot(sort(accuracy_results, decreasing = TRUE), ylim = c(0,1), main = "Accuracy of the different models", xlab = "Model",
-        ylab = "Accuracy", cex.names = 0.55)
+        ylab = "Accuracy", cex.names = 0.8)
 ```
 
 ```{r, include = FALSE}

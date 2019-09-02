@@ -138,16 +138,17 @@ The function to build the set of negative regions.
 1. Get the flanking regions of the positive set (details see function)
 2. Check wether some regions are out of range
 3. Filter out flanking regions that overlap with the P300 peaks or blacklist regions
-4. Resize the final set of regions  to regions of length regionsize (500)
+4. Resize the set of regions  to regions of length regionsize (500)
+5. Filter out regions that overlap with the positive set
 
 
 ```r
-negative_regions <- function(positive_regions, regionsize, blacklist, genome){
-  # Get the flanking regions of the positive set
+negative_regions <- function(p300_peaks, positive_set, regionsize, blacklist, genome){
+  # Get the flanking regions of the filtered p300 peaks
   # Start flanks: Shift the regions -500bp and take the flanking region of length <regionsize> at the start
   # End flanks: Shift the regions 500bp and take the flanking region of length <regionsize> at the end
-  start_flanks <- flank(shift(positive_regions, -500), regionsize, start = TRUE)
-  end_flanks <- flank(shift(positive_regions, 500), regionsize, start = FALSE)
+  start_flanks <- flank(shift(p300_peaks, -500), regionsize, start = TRUE)
+  end_flanks <- flank(shift(p300_peaks, 500), regionsize, start = FALSE)
   
   # check wether some regions are out of range (1 - length of the sequences)
   start_flanks <- restrict(start_flanks, start = 1)
@@ -155,11 +156,14 @@ negative_regions <- function(positive_regions, regionsize, blacklist, genome){
   
   # filter out flanking regions that overlap with the filtered p300 peaks or blacklist regions
   # and combine the start flanks and the end flanks
-  negative_regions <- union(subsetByOverlaps(start_flanks, union(positive_regions, blacklist), invert = TRUE),
-                            subsetByOverlaps(end_flanks, union(positive_regions, blacklist), invert = TRUE))
+  negative_regions <- union(subsetByOverlaps(start_flanks, union(p300_peaks, blacklist), invert = TRUE),
+                            subsetByOverlaps(end_flanks, union(p300_peaks, blacklist), invert = TRUE))
   
-  # Resize the final set of regions to regions of length <regionsize>
+  # Resize the set of regions to regions of length <regionsize>
   negative_regions <- resize(negative_regions, regionsize, fix = "center")
+  
+  # Filter out the regions that overlap the positive set
+  negative_regions <- subsetByOverlaps(negative_regions, positive_set, invert = TRUE)
   return(negative_regions)
 }
 ```
@@ -191,11 +195,11 @@ Call the function to bulid the negative sets. The negative regions sets based on
 
 ```r
 # The negative regions based on the manually filtered peaks of both replicates (just for testing on GM12878)
-filtered_peaks_negative_regions_gm12878 <- negative_regions(filtered_peaks_union, regionsize, blacklist, genome)
+filtered_peaks_negative_regions_gm12878 <- negative_regions(filtered_peaks_union, PCHiC_results_gm12878, regionsize, blacklist, genome)
 
 # The negative regions based on the idr peaks
-idr_negative_regions_hesc <- negative_regions(narrowpeaks_hesc, regionsize, blacklist, genome)
-idr_negative_regions_gm12878 <- negative_regions(narrowpeaks_gm12878, regionsize, blacklist, genome)
+idr_negative_regions_hesc <- negative_regions(narrowpeaks_hesc, PCHiC_results_hesc, regionsize, blacklist, genome)
+idr_negative_regions_gm12878 <- negative_regions(narrowpeaks_gm12878, PCHiC_results_gm12878, regionsize, blacklist, genome)
 ```
 
 ## Annotation {.tabset .tabset-fade .tabset-pills}
@@ -214,13 +218,13 @@ negative_annotation_results_gm12878 # Just for testing
 
 ```
 ##   promoter       exon     intron intergenic 
-##      16.73      11.70      61.43      32.02 
+##      16.91      11.73      61.44      31.96 
 ##   promoter       exon     intron intergenic 
-##      16.73       5.42      45.83      32.02 
+##      16.91       5.38      45.75      31.96 
 ## promoter     exon   intron 
-##     9.84     1.22     4.73 
+##     9.84     1.21     4.72 
 ##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-##       0    2764   13114   29407   34734 1418163
+##       0    2720   13073   29427   34706 1418163
 ```
 
 The annotation for the idr based hESC negative region set.
@@ -252,13 +256,13 @@ idr_negative_annotation_results_gm12878
 
 ```
 ##   promoter       exon     intron intergenic 
-##      19.27      12.37      63.04      29.75 
+##      19.28      12.37      63.04      29.74 
 ##   promoter       exon     intron intergenic 
-##      19.27       5.42      45.56      29.75 
+##      19.28       5.42      45.56      29.74 
 ## promoter     exon   intron 
 ##    12.52     1.40     5.41 
 ##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-##       0    2080   11594   26919   32172  880491
+##       0    2078   11592   26920   32182  880491
 ```
 
 ### Positive region sets

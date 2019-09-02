@@ -91,12 +91,12 @@ union_results_gm12878 <- enhancer_regions(narrowpeaks_gm12878, allpeaks_gm12878,
 ##########
 
 # Function to build the negative set
-negative_regions <- function(positive_regions, regionsize, blacklist, genome){
-  # Get the flanking regions of the positive set
+negative_regions <- function(p300_peaks, positive_set, regionsize, blacklist, genome){
+  # Get the flanking regions of the filtered p300 peaks
   # Start flanks: Shift the regions -500bp and take the flanking region of length <regionsize> at the start
   # End flanks: Shift the regions 500bp and take the flanking region of length <regionsize> at the end
-  start_flanks <- flank(shift(positive_regions, -500), regionsize, start = TRUE)
-  end_flanks <- flank(shift(positive_regions, 500), regionsize, start = FALSE)
+  start_flanks <- flank(shift(p300_peaks, -500), regionsize, start = TRUE)
+  end_flanks <- flank(shift(p300_peaks, 500), regionsize, start = FALSE)
   
   # check wether some regions are out of range (1 - length of the sequences)
   start_flanks <- restrict(start_flanks, start = 1)
@@ -104,11 +104,14 @@ negative_regions <- function(positive_regions, regionsize, blacklist, genome){
   
   # filter out flanking regions that overlap with the filtered p300 peaks or blacklist regions
   # and combine the start flanks and the end flanks
-  negative_regions <- union(subsetByOverlaps(start_flanks, union(positive_regions, blacklist), invert = TRUE),
-                            subsetByOverlaps(end_flanks, union(positive_regions, blacklist), invert = TRUE))
+  negative_regions <- union(subsetByOverlaps(start_flanks, union(p300_peaks, blacklist), invert = TRUE),
+                            subsetByOverlaps(end_flanks, union(p300_peaks, blacklist), invert = TRUE))
   
-  # Resize the final set of regions to regions of length <regionsize>
+  # Resize the set of regions to regions of length <regionsize>
   negative_regions <- resize(negative_regions, regionsize, fix = "center")
+  
+  # Filter out the regions that overlap the positive set
+  negative_regions <- subsetByOverlaps(negative_regions, positive_set, invert = TRUE)
   return(negative_regions)
 }
 
@@ -137,12 +140,12 @@ filtered_peaks_union <- union(filtered_peaks_union, blacklist)
 # but they use the blacklist regions as a filter in the end
 # this avoids getting regions on chrY or chrM in the negative sets
 
-# The negative regions based on the manually filtered peaks of both replicates
-filtered_peaks_negative_regions_gm12878 <- negative_regions(filtered_peaks_union, regionsize, blacklist, genome)
+# The negative regions based on the manually filtered peaks of both replicates (GM12878)
+filtered_peaks_negative_regions_gm12878 <- negative_regions(filtered_peaks_union, PCHiC_results_gm12878, regionsize, blacklist, genome)
 
 # The negative regions based on the idr peaks
-idr_negative_regions_hesc <- negative_regions(narrowpeaks_hesc, regionsize, blacklist, genome)
-idr_negative_regions_gm12878 <- negative_regions(narrowpeaks_gm12878, regionsize, blacklist, genome)
+idr_negative_regions_hesc <- negative_regions(narrowpeaks_hesc, PCHiC_results_hesc,regionsize, blacklist, genome)
+idr_negative_regions_gm12878 <- negative_regions(narrowpeaks_gm12878, PCHiC_results_gm12878,regionsize, blacklist, genome)
 
 ##########
 

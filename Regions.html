@@ -622,14 +622,15 @@ summary {
 <li>Get the flanking regions of the positive set (details see function)</li>
 <li>Check wether some regions are out of range</li>
 <li>Filter out flanking regions that overlap with the P300 peaks or blacklist regions</li>
-<li>Resize the final set of regions to regions of length regionsize (500)</li>
+<li>Resize the set of regions to regions of length regionsize (500)</li>
+<li>Filter out regions that overlap with the positive set</li>
 </ol>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb7-1" data-line-number="1">negative_regions &lt;-<span class="st"> </span><span class="cf">function</span>(positive_regions, regionsize, blacklist, genome){</a>
-<a class="sourceLine" id="cb7-2" data-line-number="2">  <span class="co"># Get the flanking regions of the positive set</span></a>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb7-1" data-line-number="1">negative_regions &lt;-<span class="st"> </span><span class="cf">function</span>(p300_peaks, positive_set, regionsize, blacklist, genome){</a>
+<a class="sourceLine" id="cb7-2" data-line-number="2">  <span class="co"># Get the flanking regions of the filtered p300 peaks</span></a>
 <a class="sourceLine" id="cb7-3" data-line-number="3">  <span class="co"># Start flanks: Shift the regions -500bp and take the flanking region of length &lt;regionsize&gt; at the start</span></a>
 <a class="sourceLine" id="cb7-4" data-line-number="4">  <span class="co"># End flanks: Shift the regions 500bp and take the flanking region of length &lt;regionsize&gt; at the end</span></a>
-<a class="sourceLine" id="cb7-5" data-line-number="5">  start_flanks &lt;-<span class="st"> </span><span class="kw">flank</span>(<span class="kw">shift</span>(positive_regions, <span class="dv">-500</span>), regionsize, <span class="dt">start =</span> <span class="ot">TRUE</span>)</a>
-<a class="sourceLine" id="cb7-6" data-line-number="6">  end_flanks &lt;-<span class="st"> </span><span class="kw">flank</span>(<span class="kw">shift</span>(positive_regions, <span class="dv">500</span>), regionsize, <span class="dt">start =</span> <span class="ot">FALSE</span>)</a>
+<a class="sourceLine" id="cb7-5" data-line-number="5">  start_flanks &lt;-<span class="st"> </span><span class="kw">flank</span>(<span class="kw">shift</span>(p300_peaks, <span class="dv">-500</span>), regionsize, <span class="dt">start =</span> <span class="ot">TRUE</span>)</a>
+<a class="sourceLine" id="cb7-6" data-line-number="6">  end_flanks &lt;-<span class="st"> </span><span class="kw">flank</span>(<span class="kw">shift</span>(p300_peaks, <span class="dv">500</span>), regionsize, <span class="dt">start =</span> <span class="ot">FALSE</span>)</a>
 <a class="sourceLine" id="cb7-7" data-line-number="7">  </a>
 <a class="sourceLine" id="cb7-8" data-line-number="8">  <span class="co"># check wether some regions are out of range (1 - length of the sequences)</span></a>
 <a class="sourceLine" id="cb7-9" data-line-number="9">  start_flanks &lt;-<span class="st"> </span><span class="kw">restrict</span>(start_flanks, <span class="dt">start =</span> <span class="dv">1</span>)</a>
@@ -637,13 +638,16 @@ summary {
 <a class="sourceLine" id="cb7-11" data-line-number="11">  </a>
 <a class="sourceLine" id="cb7-12" data-line-number="12">  <span class="co"># filter out flanking regions that overlap with the filtered p300 peaks or blacklist regions</span></a>
 <a class="sourceLine" id="cb7-13" data-line-number="13">  <span class="co"># and combine the start flanks and the end flanks</span></a>
-<a class="sourceLine" id="cb7-14" data-line-number="14">  negative_regions &lt;-<span class="st"> </span><span class="kw">union</span>(<span class="kw">subsetByOverlaps</span>(start_flanks, <span class="kw">union</span>(positive_regions, blacklist), <span class="dt">invert =</span> <span class="ot">TRUE</span>),</a>
-<a class="sourceLine" id="cb7-15" data-line-number="15">                            <span class="kw">subsetByOverlaps</span>(end_flanks, <span class="kw">union</span>(positive_regions, blacklist), <span class="dt">invert =</span> <span class="ot">TRUE</span>))</a>
+<a class="sourceLine" id="cb7-14" data-line-number="14">  negative_regions &lt;-<span class="st"> </span><span class="kw">union</span>(<span class="kw">subsetByOverlaps</span>(start_flanks, <span class="kw">union</span>(p300_peaks, blacklist), <span class="dt">invert =</span> <span class="ot">TRUE</span>),</a>
+<a class="sourceLine" id="cb7-15" data-line-number="15">                            <span class="kw">subsetByOverlaps</span>(end_flanks, <span class="kw">union</span>(p300_peaks, blacklist), <span class="dt">invert =</span> <span class="ot">TRUE</span>))</a>
 <a class="sourceLine" id="cb7-16" data-line-number="16">  </a>
-<a class="sourceLine" id="cb7-17" data-line-number="17">  <span class="co"># Resize the final set of regions to regions of length &lt;regionsize&gt;</span></a>
+<a class="sourceLine" id="cb7-17" data-line-number="17">  <span class="co"># Resize the set of regions to regions of length &lt;regionsize&gt;</span></a>
 <a class="sourceLine" id="cb7-18" data-line-number="18">  negative_regions &lt;-<span class="st"> </span><span class="kw">resize</span>(negative_regions, regionsize, <span class="dt">fix =</span> <span class="st">&quot;center&quot;</span>)</a>
-<a class="sourceLine" id="cb7-19" data-line-number="19">  <span class="kw">return</span>(negative_regions)</a>
-<a class="sourceLine" id="cb7-20" data-line-number="20">}</a></code></pre></div>
+<a class="sourceLine" id="cb7-19" data-line-number="19">  </a>
+<a class="sourceLine" id="cb7-20" data-line-number="20">  <span class="co"># Filter out the regions that overlap the positive set</span></a>
+<a class="sourceLine" id="cb7-21" data-line-number="21">  negative_regions &lt;-<span class="st"> </span><span class="kw">subsetByOverlaps</span>(negative_regions, positive_set, <span class="dt">invert =</span> <span class="ot">TRUE</span>)</a>
+<a class="sourceLine" id="cb7-22" data-line-number="22">  <span class="kw">return</span>(negative_regions)</a>
+<a class="sourceLine" id="cb7-23" data-line-number="23">}</a></code></pre></div>
 <p>Build a union of manually filtered P300 peaks from all replicates and blacklist regions (just for testing on GM12878).</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb8-1" data-line-number="1"><span class="co"># Load all unfiltered p300 peaks for both replicates of GM12878</span></a>
 <a class="sourceLine" id="cb8-2" data-line-number="2">peaks_replicate1 &lt;-<span class="st"> </span><span class="kw">readNarrowPeak</span>(<span class="st">&quot;files/gm12878/raw_p300_peaks_replicate1.bed.gz&quot;</span>)</a>
@@ -663,11 +667,11 @@ summary {
 <a class="sourceLine" id="cb8-16" data-line-number="16">filtered_peaks_union &lt;-<span class="st"> </span><span class="kw">union</span>(filtered_peaks_union, blacklist)</a></code></pre></div>
 <p>Call the function to bulid the negative sets. The negative regions sets based on the idr peaks don’t include flanking regions of blacklist regions and only uses flanking regions of p300 peaks but they use the blacklist regions as a filter in the end. This avoids getting regions on chrY or chrM in the negative set.</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb9-1" data-line-number="1"><span class="co"># The negative regions based on the manually filtered peaks of both replicates (just for testing on GM12878)</span></a>
-<a class="sourceLine" id="cb9-2" data-line-number="2">filtered_peaks_negative_regions_gm12878 &lt;-<span class="st"> </span><span class="kw">negative_regions</span>(filtered_peaks_union, regionsize, blacklist, genome)</a>
+<a class="sourceLine" id="cb9-2" data-line-number="2">filtered_peaks_negative_regions_gm12878 &lt;-<span class="st"> </span><span class="kw">negative_regions</span>(filtered_peaks_union, PCHiC_results_gm12878, regionsize, blacklist, genome)</a>
 <a class="sourceLine" id="cb9-3" data-line-number="3"></a>
 <a class="sourceLine" id="cb9-4" data-line-number="4"><span class="co"># The negative regions based on the idr peaks</span></a>
-<a class="sourceLine" id="cb9-5" data-line-number="5">idr_negative_regions_hesc &lt;-<span class="st"> </span><span class="kw">negative_regions</span>(narrowpeaks_hesc, regionsize, blacklist, genome)</a>
-<a class="sourceLine" id="cb9-6" data-line-number="6">idr_negative_regions_gm12878 &lt;-<span class="st"> </span><span class="kw">negative_regions</span>(narrowpeaks_gm12878, regionsize, blacklist, genome)</a></code></pre></div>
+<a class="sourceLine" id="cb9-5" data-line-number="5">idr_negative_regions_hesc &lt;-<span class="st"> </span><span class="kw">negative_regions</span>(narrowpeaks_hesc, PCHiC_results_hesc, regionsize, blacklist, genome)</a>
+<a class="sourceLine" id="cb9-6" data-line-number="6">idr_negative_regions_gm12878 &lt;-<span class="st"> </span><span class="kw">negative_regions</span>(narrowpeaks_gm12878, PCHiC_results_gm12878, regionsize, blacklist, genome)</a></code></pre></div>
 </div>
 <div id="annotation" class="section level2 tabset tabset-fade tabset-pills">
 <h2>Annotation</h2>
@@ -678,13 +682,13 @@ summary {
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb10-1" data-line-number="1">negative_annotation_results_gm12878 &lt;-<span class="st"> </span><span class="kw">annotateWithGeneParts</span>(filtered_peaks_negative_regions_gm12878, annotations)</a>
 <a class="sourceLine" id="cb10-2" data-line-number="2">negative_annotation_results_gm12878 <span class="co"># Just for testing</span></a></code></pre></div>
 <pre><code>##   promoter       exon     intron intergenic 
-##      16.73      11.70      61.43      32.02 
+##      16.91      11.73      61.44      31.96 
 ##   promoter       exon     intron intergenic 
-##      16.73       5.42      45.83      32.02 
+##      16.91       5.38      45.75      31.96 
 ## promoter     exon   intron 
-##     9.84     1.22     4.73 
+##     9.84     1.21     4.72 
 ##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-##       0    2764   13114   29407   34734 1418163</code></pre>
+##       0    2720   13073   29427   34706 1418163</code></pre>
 <p>The annotation for the idr based hESC negative region set.</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb12-1" data-line-number="1">idr_negative_annotation_results_hesc &lt;-<span class="st"> </span><span class="kw">annotateWithGeneParts</span>(idr_negative_regions_hesc, annotations)</a>
 <a class="sourceLine" id="cb12-2" data-line-number="2">idr_negative_annotation_results_hesc</a></code></pre></div>
@@ -700,13 +704,13 @@ summary {
 <div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb14-1" data-line-number="1">idr_negative_annotation_results_gm12878 &lt;-<span class="st"> </span><span class="kw">annotateWithGeneParts</span>(idr_negative_regions_gm12878, annotations)</a>
 <a class="sourceLine" id="cb14-2" data-line-number="2">idr_negative_annotation_results_gm12878</a></code></pre></div>
 <pre><code>##   promoter       exon     intron intergenic 
-##      19.27      12.37      63.04      29.75 
+##      19.28      12.37      63.04      29.74 
 ##   promoter       exon     intron intergenic 
-##      19.27       5.42      45.56      29.75 
+##      19.28       5.42      45.56      29.74 
 ## promoter     exon   intron 
 ##    12.52     1.40     5.41 
 ##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-##       0    2080   11594   26919   32172  880491</code></pre>
+##       0    2078   11592   26920   32182  880491</code></pre>
 </div>
 <div id="positive-region-sets" class="section level3">
 <h3>Positive region sets</h3>
